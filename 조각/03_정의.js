@@ -540,16 +540,43 @@ function 도로깔렸나(번){ return !!(S.도로 && S.도로[번]); }
       밑면을 반너비 `크기/2` · 반높이 `크기/4` 짜리 마름모로 보고, 칸 한가운데가
       그 안에 들면 그 칸은 건물 자리다 (`크기` 가 130 이니 한 칸만 든다).
    ⚠ 그래서 길은 건물의 **문 앞 칸**까지만 간다 — `문앞칸()` 이 그 칸을 고른다. */
-function 건물든칸(번){
+function 건물이든칸(b, 번){
   var d = 농지정의[번]; if(!d) return false;
+  var 자 = 건물자리(b), 반 = (b.크기 || 130) / 2;
+  var dx = Math.abs(d.x - 자.x), dy = Math.abs(d.y - 자.y);
+  return (dx / 반 + dy / (반 / 2)) <= 1;
+}
+function 건물든칸(번){
   for(var k = 0; k < 건물정의.length; k++){
     var b = 건물정의[k];
-    if(!건물지었나(b)) continue;
-    var 자 = 건물자리(b), 반 = (b.크기 || 130) / 2;
-    var dx = Math.abs(d.x - 자.x), dy = Math.abs(d.y - 자.y);
-    if(dx / 반 + dy / (반 / 2) <= 1) return true;
+    if(건물지었나(b) && 건물이든칸(b, 번)) return true;
   }
   return false;
+}
+
+/* ⭐⭐⭐ **그 건물에 닿는 칸들** (2026-12-26). 대장님이 **「도로는 건물 어디든
+   한곳만 접하면 된다」** 하셨다. 그 전에는 **「문 앞 칸」 한 칸에만** 닿아야
+   이어진 것으로 쳤다 — 길이 건물 옆구리까지 와 있어도 **끊긴 것**이 되었다.
+   ⭐ 건물이 든 칸의 **이웃을 다 모은다.** 그 가운데 한 칸만 길이면 이어진 것이다. */
+function 건물닿는칸(b){
+  var 밑 = 가까운칸(건물자리(b).x, 건물자리(b).y);
+  var d0 = 농지정의[밑]; if(!d0) return [];
+  var 든것 = [];
+  for(var di = -2; di <= 2; di++) for(var dj = -2; dj <= 2; dj++){
+    var i = d0.i + di, j = d0.j + dj;
+    if(i < 0 || j < 0 || i >= 농지가로 || j >= 농지세로) continue;
+    var n = j * 농지가로 + i;
+    if(건물이든칸(b, n)) 든것.push(n);
+  }
+  if(!든것.length) 든것 = [밑];
+  var 본것 = {}, 닿는것 = [];
+  든것.forEach(function(n){
+    칸이웃(n).forEach(function(m){
+      if(본것[m] || 건물이든칸(b, m)) return;
+      본것[m] = true; 닿는것.push(m);
+    });
+  });
+  return 닿는것;
 }
 
 function 도로깔수있나(번){
@@ -624,18 +651,24 @@ function 길찾기(번1, 번2){
   }
   return null;
 }
-/* 창고에서 그 건물까지 **깔린 도로로** 이어졌나 */
+/* 창고에서 그 건물까지 **깔린 도로로** 이어졌나.
+   ⭐ 양쪽 다 **닿는 칸 아무 데나** 하나면 된다 (「한곳만 접하면 된다」). */
 function 길이어졌나(집id){
   var b = 건물맵[집id], 창 = 건물맵["창고"];
   if(!b || !창) return false;
-  var 처 = 문앞칸(창), 끝 = 문앞칸(b);
-  if(처 === 끝) return true;
-  if(!도로깔렸나(처) || !도로깔렸나(끝)) return false;
-  var 봤 = {}; 봤[처] = true;
-  var 줄 = [처];
+  if(집id === "창고") return true;
+  var 닿창 = 건물닿는칸(창), 닿집 = 건물닿는칸(b);
+  /* 창고와 그 건물이 **서로 맞붙어 있으면** 길이 없어도 된다 */
+  for(var q = 0; q < 닿창.length; q++) if(건물이든칸(b, 닿창[q])) return true;
+  var 끝들 = {};
+  닿집.forEach(function(n){ 끝들[n] = true; });
+  var 봤 = {}, 줄 = [];
+  닿창.forEach(function(n){
+    if(도로깔렸나(n) && !봤[n]){ 봤[n] = true; 줄.push(n); }
+  });
   while(줄.length){
     var n = 줄.shift();
-    if(n === 끝) return true;
+    if(끝들[n]) return true;
     var 이웃 = 칸이웃(n);
     for(var k = 0; k < 이웃.length; k++){
       var m = 이웃[k];
@@ -645,19 +678,7 @@ function 길이어졌나(집id){
   }
   return false;
 }
-/* 건물을 지으면 창고까지 길을 **저절로** 낸다. 깐 칸 수를 돌려준다 */
-function 길저절로(집id){
-  if(집id === "창고") return 0;
-  var b = 건물맵[집id], 창 = 건물맵["창고"];
-  if(!b || !창) return 0;
-  S.도로 = S.도로 || {};
-  var 길 = 길찾기(문앞칸(창), 문앞칸(b));
-  if(!길) return 0;
-  var 깐수 = 0;
-  길.forEach(function(n){ if(!S.도로[n]){ S.도로[n] = true; 깐수++; } });
-  return 깐수;
-}
-/* 건물이나 논밭에 깔린 길을 **치운다** — 건물을 옮기거나 칸을 산 뒤에 쓴다 */
+/* 건물이나 논밭에 걸친 길을 **치운다** */
 function 길치우기(){
   var 지운수 = 0;
   Object.keys(S.도로 || {}).forEach(function(k){
@@ -667,15 +688,36 @@ function 길치우기(){
   return 지운수;
 }
 
-/* 선 건물을 다 창고에 잇는다 — 옛 저장판을 열 때와 건물을 옮긴 뒤에 쓴다 */
-function 길다시잇기(){
-  길치우기();                    /* ⭐ 겹친 길을 먼저 걷어낸다 */
-  var 깐수 = 0;
-  건물정의.forEach(function(b){
-    if(b.id === "창고" || !건물지었나(b)) return;
-    깐수 += 길저절로(b.id);
+/* ⭐⭐⭐ **길은 늘 처음부터 다시 셈한다** (2026-12-26). 대장님이 **「건물으 이동했더니
+   도로가 이상하잖니」**, **「플레이어가 다시 깔수 있다고 했는데 고정이네」** 하셨다.
+   ⚠ 그 전에는 길을 **쌓기만** 했다 — 건물을 옮기면 옛 길이 그대로 남은 채 새 길이
+      더 깔려 **넓은 흙판**이 되었고, 플레이어가 지운 칸도 건물을 옮기는 순간
+      **도로 깔려** 되돌아왔다. 그래서 「고쳐도 그대로」로 보였다.
+   ⭐ 그래서 둘로 나눈다 —
+      · `S.도로손` — **플레이어가 손댄 칸**. 깐 칸은 true, 지운 칸은 false.
+      · `S.도로`   — 셈해서 나오는 것. **건물마다 창고까지 한 줄 + 손댄 것**.
+   ⭐ 손댄 것이 **늘 마지막에 얹히므로 늘 이긴다.** 건물을 옮기든 새로 짓든
+      길은 깨끗하게 다시 나고, 플레이어가 지운 칸은 두 번 다시 안 돌아온다. */
+function 길새로셈(){
+  S.도로손 = S.도로손 || {};
+  S.도로 = {};
+  var 창 = 건물맵["창고"];
+  if(창){
+    var 처 = 문앞칸(창);
+    건물정의.forEach(function(b){
+      if(b.id === "창고" || !건물지었나(b)) return;
+      /* ⚠ `길찾기()` 는 **이미 깔린 길을 먼저 본다** — 그래서 뒤에 오는 건물이
+         앞 건물의 길에 붙어 나고, 길이 여러 갈래로 흩어지지 않는다. */
+      var 길 = 길찾기(처, 문앞칸(b));
+      if(길) 길.forEach(function(n){ S.도로[n] = true; });
+    });
+  }
+  Object.keys(S.도로손).forEach(function(k){
+    if(S.도로손[k]) S.도로[+k] = true;
+    else delete S.도로[+k];
   });
-  return 깐수;
+  길치우기();                    /* ⭐ 건물·논밭에 걸친 것은 마지막에 걷어낸다 */
+  return Object.keys(S.도로).length;
 }
 
 /* ═════════════ 마을에 선 건물 ═════════════
