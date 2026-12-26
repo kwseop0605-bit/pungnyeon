@@ -448,6 +448,23 @@ body{display:flex;justify-content:center;align-items:stretch}
 /* ⭐ 주문 항목에 적는 건물 이름 — 트럭이 갈 곳이다 */
 .손님집{font-size:10.5px;font-weight:800;color:#8a7f6a;margin-top:1px}
 
+/* ⭐ 주문이 아직 안 열렸을 때 (2026-12-26) */
+.주문없음{padding:18px 14px;text-align:center;line-height:1.7;
+  font-size:12.5px;font-weight:700;color:#8a7f6a}
+.주문없음 b{color:var(--판글);font-weight:900}
+
+/* ── 🛣 도로 고치는 띠 (2026-12-26) ───────────────────
+   ⭐ 덮개(z-index 8)보다 위에 둔다 — 창을 닫고 들어오므로 가릴 것이 없다. */
+#도로띠{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:9;
+  display:none;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;
+  background:rgba(60,44,20,.92);box-shadow:0 4px 12px rgba(20,34,10,.4)}
+#도로띠.켜짐{display:flex}
+#도로띠글{font-size:12.5px;font-weight:800;color:#f6ecd6;line-height:1.3}
+#도로끝{flex:0 0 auto;padding:7px 13px;border-radius:10px;cursor:pointer;
+  border:none;background:var(--금);color:#4a3410;
+  font-size:12.5px;font-weight:900;font-family:inherit}
+#도로끝:active{transform:translateY(2px)}
+
 /* ── 🗑️ 주문 버리기와 기다리는 자리 (2026-12-25) ──── */
 /* ⭐ 채울 수 없는 주문에 자리가 묶이지 않게 하는 길이다 */
 .버리기{margin-top:5px;width:100%;padding:5px 0;border-radius:9px;cursor:pointer;

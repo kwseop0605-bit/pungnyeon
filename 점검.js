@@ -442,7 +442,67 @@ window.점검하기 = async function(){
     return { 됨: 난것.length === 0, 값: 난것.length ? 난것.join(" ") : "없음" };
   });
 
-  /* 18. 허물이 하나도 안 났다 */
+  /* ─── 🛣 도로 (2026-12-26) ─────────────────────────────── */
+
+  /* 18. 길이 건물을 밟지 않는다 */
+  잰다("길이 건물을 밟지 않는다", function(){
+    var 밟은것 = Object.keys(S.도로 || {}).filter(function(k){ return 건물든칸(+k); });
+    return { 됨: 밟은것.length === 0,
+             값: 밟은것.length ? 밟은것.length + "칸이 건물 밑에 있다" : "한 칸도 없다" };
+  });
+
+  /* 19. 길이 논밭을 밟지 않는다 */
+  잰다("길이 논밭을 밟지 않는다", function(){
+    var 밟은것 = Object.keys(S.도로 || {}).filter(function(k){ return 칸샀나(+k); });
+    return { 됨: 밟은것.length === 0,
+             값: 밟은것.length ? 밟은것.length + "칸이 논밭 위에 있다" : "한 칸도 없다" };
+  });
+
+  /* 20. 선 건물은 다 창고와 이어져 있다 */
+  잰다("선 건물은 다 창고와 이어져 있다", function(){
+    var 끊긴것 = 건물정의.filter(function(b){
+      return b.id !== "창고" && 건물지었나(b) && !길이어졌나(b.id);
+    }).map(function(b){ return b.이름; });
+    return { 됨: 끊긴것.length === 0,
+             값: 끊긴것.length ? "끊김 — " + 끊긴것.join(" · ") : "다 이어졌다" };
+  });
+
+  /* 21. 길이 끊기면 주문을 못 보낸다 — 두 쪽을 다 잰다 */
+  잰다("길이 끊기면 주문을 못 보낸다", function(){
+    var 선것 = 건물정의.filter(function(b){
+      return b.id !== "창고" && b.id !== "게시판" && 건물지었나(b); })[0];
+    if(!선것) return { 됨: true, 값: "선 건물이 없어 못 잰다" };
+    var 이어짐 = 길이어졌나(선것.id);
+    /* 길을 한 칸 끊어 본다 */
+    var 칸들 = Object.keys(S.도로 || {}).map(Number);
+    if(!칸들.length) return { 됨: false, 값: "깔린 길이 없다" };
+    var 뺀것 = 칸들[Math.floor(칸들.length / 2)];
+    delete S.도로[뺀것];
+    var 끊김 = !길이어졌나(선것.id);
+    S.도로[뺀것] = true;                /* 도로 놓는다 */
+    return { 됨: 이어짐 && 끊김,
+             값: "이어졌을 때 " + (이어짐 ? "감" : "⚠ 못 감") +
+                 " · 끊었을 때 " + (끊김 ? "못 감" : "⚠ 감") };
+  });
+
+  /* 22. 창고뿐이면 주문이 안 들어온다 */
+  잰다("창고뿐이면 주문이 안 들어온다", function(){
+    var 선것 = 건물정의.filter(function(b){
+      return b.id !== "창고" && b.id !== "게시판" && 건물지었나(b); });
+    var 열림 = 주문열렸나();
+    return { 됨: 선것.length ? 열림 : true,
+             값: 선것.length ? ("건물 " + 선것.length + "채 · 주문 " + (열림 ? "열림" : "⚠ 닫힘"))
+                            : "지은 건물이 없다" };
+  });
+
+  /* 23. 화면 글에 「단계」가 안 남았다 — 플레이어 레벨 쪽 (2026-12-26) */
+  잰다("레벨을 「단계」라고 안 부른다", function(){
+    var 글 = document.body.innerText || "";
+    var 난것 = 글.match(/[0-9]\s*단계|경험과 단계|지금 단계/g) || [];
+    return { 됨: 난것.length === 0, 값: 난것.length ? 난것.join(" · ") : "없음" };
+  });
+
+  /* 24. 허물이 하나도 안 났다 */
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
     return { 됨: ㅎ.length === 0, 값: ㅎ.length ? ㅎ.join(" · ") : "없음" };
