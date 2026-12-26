@@ -867,9 +867,12 @@ body{display:flex;justify-content:center;align-items:stretch}
 
 /* 누가 시켰는지 */
 .주문 .손님{display:flex;flex-direction:column;align-items:center;gap:2px}
-.주문 .얼굴{width:40px;height:40px;border-radius:50%;
+/* ⭐ 얼굴 그림은 **동그랗게 오려** 쓴다 — 그래서 그림의 네 귀퉁이는 잘려 나간다.
+   ⚠ `overflow:hidden` 이 없으면 네모난 그림이 동그라미 밖으로 비져 나온다. */
+.주문 .얼굴{width:40px;height:40px;border-radius:50%;overflow:hidden;
   background:#fff6e2;border:2px solid var(--테);box-shadow:0 2px 0 rgba(120,86,32,.3);
   display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1}
+.주문 .얼굴 img{width:100%;height:100%;object-fit:cover;display:block}
 .주문 .손님이름{font-size:12px;font-weight:900;color:var(--판글)}
 
 .주문 .것들{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;

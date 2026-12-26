@@ -494,9 +494,15 @@ function 건물세우기(){
     el.style.top   = 자.y + "px";
     el.style.width = b.크기 + "px";
     if(!건물보이나(b)) el.style.display = "none";
-    el.innerHTML = '<img src="' + 그림[b.그림] + '" alt="' + b.이름 + '"' +
-                   ' style="transform:scaleX(' + 자.방향 + ')">' +
-                   '<button class="돌리개" type="button" title="좌우 바꾸기">↻</button>';
+    /* ⚠ 그림이 아직 안 들어온 건물은 **빈 자리로 둔다** — `undefined` 를 src 에
+       넣으면 깨진 그림이 뜬다 (CLAUDE.md 7-4: 급하다고 메우지 않는다) */
+    el.innerHTML = (그림[b.그림]
+                      ? '<img src="' + 그림[b.그림] + '" alt="' + b.이름 + '"' +
+                        ' style="transform:scaleX(' + 자.방향 + ')">'
+                      : '') +
+                   /* ⚠ **고정인 건물에는 돌리개를 안 붙인다** (2026-12-26) */
+                   (b.고정 ? ''
+                           : '<button class="돌리개" type="button" title="좌우 바꾸기">↻</button>');
     el.addEventListener("click", function(){
       /* 끌어 놓은 뒤에는 창이 뜨지 않게 한 번 걸러낸다 */
       if(막힌클릭){ 막힌클릭 = false; return; }
@@ -505,8 +511,10 @@ function 건물세우기(){
     건물끌기달기(el, b);
     /* ⚠ 돌리개는 건물의 click 과 끌기에 섞이면 안 된다 — 둘 다 여기서 멈춰 세운다 */
     var 돌 = el.querySelector(".돌리개");
-    돌.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
-    돌.addEventListener("click", function(e){ e.stopPropagation(); 건물돌리기(b, el); });
+    if(돌){                                  /* ⚠ 고정인 건물에는 돌리개가 없다 */
+      돌.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+      돌.addEventListener("click", function(e){ e.stopPropagation(); 건물돌리기(b, el); });
+    }
     농지속.appendChild(el);
   });
 }
@@ -539,6 +547,8 @@ function 건물다시보기(){
 function 건물누름(id){
   var b = 건물맵[id];
   if(!b || !건물지었나(b)) return;   /* 안 지은 시설은 지도에 없다 */
+  /* ⭐ 게시판은 주문 창을 연다 — 아래 「주문」 단추와 같은 창이다 (2026-12-26) */
+  if(id === "게시판"){ 주문열기(); return; }
   if(id === "창고"){ 창고열기(); }
   else if(id === "기차역"){ 기차열기(); return; }   /* ⭐ 기차역은 무역 화면을 연다 */
   else { 시설열기(id); return; }
@@ -564,6 +574,10 @@ function 건물끌기달기(el, b){
   el.addEventListener("pointerdown", function(e){
     e.stopPropagation();
     if(!건물지었나(b)) return;      /* 안 지은 자리는 못 옮긴다 */
+    /* ⚠ **게시판은 고정이다** — 대장님이 **「이동이 안된다」** 하셨다 (2026-12-26).
+       ⚠ 여기서 막는 것만으로는 모자라다 — **돌리개도 함께 빼야** 한다. 집히지
+          않으니 돌리개가 붙을 일이 없을 것 같지만, 건물을 세울 때 **늘 붙여** 둔다. */
+    if(b.고정) return;
     var 자 = 건물자리(b);
     집기 = { el:el, pid:e.pointerId, 시작x:e.clientX, 시작y:e.clientY,
              본x:자.x, 본y:자.y, 방향:자.방향, 집혔나:false };
