@@ -256,7 +256,7 @@ function 경험넣기(몇){
     올랐나 = true;
   }
   if(올랐나){
-    알림("\u2B06 " + S.단계 + "레벨이 되었습니다");
+    알림('<span class="올림표"></span>' + S.단계 + "레벨이 되었습니다");
     var 새것 = 작물정의.filter(function(d){ return d.열림단계 === S.단계; });
     새것.forEach(function(d){
       setTimeout(function(){ 알림(글속그림("파종") + " " + d.심는이름 + 를을(d.심는이름) + " 심을 수 있습니다"); }, 1400);

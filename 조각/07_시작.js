@@ -2219,7 +2219,7 @@ function 다시묻기(){
   if(!다시확인){
     다시확인 = true;
     단.textContent = "정말 지울까요?";
-    알림("\u26A0 한 번 더 누르면 모은 것이 모두 지워집니다");
+    알림('<span class="살핌"></span>한 번 더 누르면 모은 것이 모두 지워집니다');
     setTimeout(function(){
       다시확인 = false;
       if($("#다시단추")) $("#다시단추").textContent = "다시";

@@ -122,7 +122,13 @@ for 파 in ("조각/03_정의.js", "조각/04_상태.js", "조각/05_틱.js",
     깐 = 주석빼기(읽(파))
     깐 = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), 깐, flags=re.S)
     for n, ㄹ in enumerate(깐.split("\n"), 1):
-        for c in 패.findall(ㄹ):
+        """⚠⚠⚠ 이스케이프로 적힌 이모지도 찾는다 (2026-12-26).
+           `알림("\\u26A0 한 번 더…")` 처럼 적으면 소스에는 글자가 아니라 `\\u26A0` 이
+           여섯 글자로 들어 있어, 글자만 찾는 그물에 **안 걸린다.**
+           실제로 설정 창의 ⚠ 하나를 그렇게 놓쳤다. 그물이 거짓말하면 그물이 아니다."""
+        푼줄 = re.sub(r"\\u([0-9A-Fa-f]{4})",
+                    lambda m: chr(int(m.group(1), 16)), ㄹ)
+        for c in 패.findall(푼줄):
             난것.append("%s:%d  %s" % (파.replace("조각/", ""), n, c))
 print("  남은 것 — %s" % ("%d개" % len(난것) if 난것 else "없다"))
 for x in 난것[:20]: print("    " + x)
