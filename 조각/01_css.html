@@ -769,6 +769,42 @@ body{display:flex;justify-content:center;align-items:stretch}
 .상점지갑{display:flex;justify-content:flex-end;gap:7px;margin-bottom:10px}
 .상점지갑 span{background:#fff8e8;border:2px solid #e2d2ad;border-radius:99px;
   padding:5px 12px;font-size:12.5px;font-weight:900;color:#2f7d32;white-space:nowrap}
+/* ⭐⭐⭐ 보상형 광고 단추 (2026-12-26) — 상점 맨 위에 선다.
+   7-4대로 잘 나가는 게임의 상점을 보고 짰다: 받을 것을 크게 적고, 받을 수 있을 때
+   테두리가 금빛으로 살아나며, 남은 횟수를 아래 글로 알린다.
+   ⚠ 못 받을 때는 **잿빛으로 가라앉힌다** — 지워 버리면 「있었다 없었다」 해서 헷갈린다. */
+.광고틀{background:#f3f7ec;border:2px dashed #cfdcbe;border-radius:14px;
+  padding:10px 12px;margin-bottom:11px;transition:border-color .15s, background .15s}
+.광고틀.됨{background:linear-gradient(#fff9e4,#fff3cf);
+  border:2px solid #f0c64a;box-shadow:0 2px 0 rgba(176,127,8,.18)}
+.광고윗{display:flex;align-items:center;gap:9px}
+.광고알{flex:0 0 auto;display:flex;align-items:center}
+.광고알 img{width:26px;height:26px;object-fit:contain;display:block}
+.광고글{flex:1 1 auto;font-size:13px;font-weight:800;color:#5b6b4a;min-width:0}
+.광고틀.됨 .광고글{color:#4a3b12}
+.광고글 b{font-size:14.5px;font-weight:900;color:#2f7d32}
+.광고틀.됨 .광고글 b{color:#8a5e00}
+
+.광고단추{flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:11px;border:2px solid #c6d4b4;
+  background:#e8efe0;color:#8d9c7c;font:900 12.5px/1 inherit;cursor:pointer}
+.광고틀.됨 .광고단추{background:linear-gradient(#ffd96a,#f0b31e);
+  border-color:#fff3c4;color:#4a3000;box-shadow:0 3px 0 #b07f08}
+.광고틀.됨 .광고단추:active{transform:translateY(2px);box-shadow:0 1px 0 #b07f08}
+.광고단추[disabled]{cursor:default}
+
+/* ⭐ 영상 표시 — 7-4: 기구 표시는 **css 로 그린다.** 모서리 둥근 네모 안에 세모. */
+.영상표{display:inline-block;position:relative;width:15px;height:11px;
+  border:2px solid currentColor;border-radius:3px}
+.영상표::before{content:"";position:absolute;left:4px;top:50%;margin-top:-3.5px;
+  border-left:6px solid currentColor;
+  border-top:3.5px solid transparent;border-bottom:3.5px solid transparent}
+
+/* ⚠ 도장 칸은 2026-12-26에 걷어냈다 — 대장님이 안 나오게 하라 하셨다.
+   남은 횟수는 아래 글 한 줄로 알리고, 다 쓰면 단추가 막힌다. */
+.광고밑{font-size:11.5px;font-weight:700;color:#8d9c7c;margin-top:5px}
+.광고틀.됨 .광고밑{color:#8a6b2e}
+
 .상점탭줄{display:flex;gap:7px;margin-bottom:11px}
 .상점탭{flex:1;padding:9px 4px;border-radius:13px;border:2px solid #e2d2ad;
   background:#f6ecd4;color:#9a8763;font-size:12.5px;font-weight:900;cursor:pointer;

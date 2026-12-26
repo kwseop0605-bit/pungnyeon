@@ -687,7 +687,78 @@ window.점검하기 = async function(){
     return { 됨:true, 값:"덮개 없음 · 펼치기 있음" };
   });
 
-  /* 31. 허물이 하나도 안 났다 */
+  /* 32. 광고가 없어도 게임이 멀쩡하고, 있으면 정하신 대로 돈다
+     ⭐ 2026-12-26에 대장님이 정하신 것 — 푼은 레벨×50에 30분 간격 무제한,
+        마니는 한 번에 1개 30분 간격 하루 10번, 전면은 레벨 31부터 1시간에 5번.
+     ⚠⚠ **광고가 없을 때 게임이 멀쩡한 것이 가장 중요하다** — 구글 승인이 안 날 수도
+        있고, 광고 차단기를 켠 사람과 미성년자에게는 애초에 광고가 안 간다. */
+  잰다("광고가 없어도 멀쩡하고, 있으면 정한 대로 돈다", function(){
+    if(typeof 광고수치 === "undefined") return { 됨:false, 값:"\uAD11\uACE0\uC218\uCE58\uAC00 \uC5C6\uB2E4" };
+    var 잰것 = [], 틀림 = [];
+    var 옛 = { 단계:S.단계, 광고:JSON.parse(JSON.stringify(S.광고)),
+               산것:JSON.parse(JSON.stringify(S.산것)), ad:window.adBreak };
+
+    /* ① 광고가 없으면 단추가 안 선다 */
+    delete window.adBreak;
+    S.산것.보상제거 = false;
+    상점갈래 = "\uC0B4\uAC83"; 상점그리기();
+    if(document.querySelector(".\uAD11\uACE0\uD2C0")) 틀림.push("\uAD11\uACE0\uAC00 \uC5C6\uB294\uB370 \uB2E8\uCD94\uAC00 \uC12C");
+    else 잰것.push("\uC5C6\uC73C\uBA74 \uC548 \uC12C");
+
+    /* ② 있으면 선다. 푼은 레벨 × 50 */
+    window.adBreak = function(){};
+    S.단계 = 12; S.광고.푼때 = 0; S.광고.푼오늘 = 0;
+    상점그리기();
+    var 틀 = document.querySelector(".\uAD11\uACE0\uD2C0");
+    if(!틀) 틀림.push("\uAD11\uACE0\uAC00 \uC788\uB294\uB370 \uB2E8\uCD94\uAC00 \uC548 \uC12C");
+    else {
+      var 몫 = 보상광고몫("\uD47C");
+      if(몫.돈 !== 12 * 광고수치.푼레벨당) 틀림.push("\uB808\uBCA8 12 \uC778\uB370 " + 몫.돈 + "\uD47C");
+      else 잰것.push("\uD47C " + 몫.돈);
+    }
+
+    /* ③ 마니는 하루 10번에서 막힌다 */
+    S.광고.마니때 = 0; S.광고.마니오늘 = 광고수치.마니하루;
+    if(보상광고될까("\uB9C8\uB2C8").됨) 틀림.push("\uD558\uB8E8\uCE58\uB97C \uB2E4 \uC37C\uB294\uB370 \uB610 \uB41C\uB2E4");
+    else 잰것.push("\uD558\uB8E8 " + 광고수치.마니하루 + "\uBC88\uC5D0\uC11C \uB9C9\uD798");
+
+    /* ④ 30분 간격이 걸린다 */
+    S.광고.마니오늘 = 0; S.광고.마니때 = Date.now();
+    if(보상광고될까("\uB9C8\uB2C8").됨) 틀림.push("\uBC29\uAE08 \uBC1B\uC558\uB294\uB370 \uB610 \uB41C\uB2E4");
+    else 잰것.push(광고수치.마니간격분 + "\uBD84 \uAC04\uACA9");
+
+    /* ⑤ 전면 — 레벨 31부터, 1시간에 5번, 월 1천원을 사면 안 뜬다 */
+    S.광고.전면들 = []; S.산것.전면제거 = false;
+    S.단계 = 광고수치.전면레벨 - 1;
+    if(전면될까()) 틀림.push("\uB808\uBCA8 " + S.단계 + "\uC778\uB370 \uC804\uBA74\uC774 \uB73C\uB2E4");
+    S.단계 = 광고수치.전면레벨;
+    if(!전면될까()) 틀림.push("\uB808\uBCA8 " + S.단계 + "\uC778\uB370 \uC804\uBA74\uC774 \uC548 \uB73C\uB2E4");
+    else 잰것.push("\uC804\uBA74 \uB808\uBCA8 " + 광고수치.전면레벨 + "\uBD80\uD130");
+    var 때 = Date.now();
+    for(var i = 0; i < 광고수치.전면시간당; i++) S.광고.전면들.push(때);
+    if(전면될까()) 틀림.push("\uD55C \uC2DC\uAC04\uC5D0 " + 광고수치.전면시간당 + "\uBC88\uC744 \uB118\uB294\uB2E4");
+    else 잰것.push("1\uC2DC\uAC04 " + 광고수치.전면시간당 + "\uBC88");
+    S.광고.전면들 = []; S.산것.전면제거 = true;
+    if(전면될까()) 틀림.push("\uC6D4 1\uCC9C\uC6D0\uC744 \uC0B0 \uBD84\uC5D0\uAC8C \uC804\uBA74\uC774 \uB73C\uB2E4");
+    else 잰것.push("\uC6D4 1\uCC9C\uC6D0 \uBA39\uD78C\uB2E4");
+
+    /* ⑥ 15,000원을 산 분은 광고가 없어도 받는다 */
+    delete window.adBreak;
+    S.산것.보상제거 = true; S.광고.마니때 = 0; S.광고.마니오늘 = 0;
+    상점갈래 = "\uB9C8\uB2C8"; 상점그리기();
+    if(!document.querySelector(".\uAD11\uACE0\uD2C0")) 틀림.push("15,000\uC6D0\uC744 \uC0B0 \uBD84\uC5D0\uAC8C \uB2E8\uCD94\uAC00 \uC548 \uC12C");
+    else 잰것.push("15,000\uC6D0 \uAC74\uB108\uB6F0\uAE30");
+
+    /* 되돌린다 — 손을 댄 점검은 반드시 제자리로 */
+    S.단계 = 옛.단계; S.광고 = 옛.광고; S.산것 = 옛.산것;
+    if(옛.ad) window.adBreak = 옛.ad; else delete window.adBreak;
+    상점갈래 = "\uC0B4\uAC83"; 상점그리기();
+
+    return { 됨: 틀림.length === 0,
+             값: 틀림.length ? 틀림.join(" \u00b7 ") : 잰것.join(" \u00b7 ") };
+  });
+
+  /* 33. 허물이 하나도 안 났다 */
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
     return { 됨: ㅎ.length === 0, 값: ㅎ.length ? ㅎ.join(" · ") : "없음" };
