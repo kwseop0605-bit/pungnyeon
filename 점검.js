@@ -446,14 +446,15 @@ window.점검하기 = async function(){
 
   /* 18. 길이 건물을 밟지 않는다 */
   잰다("길이 건물을 밟지 않는다", function(){
-    var 밟은것 = Object.keys(S.도로 || {}).filter(function(k){ return 건물든칸(+k); });
+    var 밟은것 = Object.keys(S.도로 || {}).filter(function(k){ return 건물든반칸(+k); });
     return { 됨: 밟은것.length === 0,
              값: 밟은것.length ? 밟은것.length + "칸이 건물 밑에 있다" : "한 칸도 없다" };
   });
 
   /* 19. 길이 논밭을 밟지 않는다 */
   잰다("길이 논밭을 밟지 않는다", function(){
-    var 밟은것 = Object.keys(S.도로 || {}).filter(function(k){ return 칸샀나(+k); });
+    var 밟은것 = Object.keys(S.도로 || {}).filter(function(k){
+      return 칸샀나(반칸의농지칸(+k)); });
     return { 됨: 밟은것.length === 0,
              값: 밟은것.length ? 밟은것.length + "칸이 논밭 위에 있다" : "한 칸도 없다" };
   });
@@ -532,10 +533,45 @@ window.점검하기 = async function(){
       return x.id !== "창고" && 건물지었나(x); })[0];
     if(!b) return { 됨: true, 값: "선 건물이 없어 못 잰다" };
     var 닿 = 건물닿는칸(b);
-    return { 됨: 닿.length >= 4, 값: "닿는 칸 " + 닿.length + "개" };
+    return { 됨: 닿.length >= 4, 값: "닿는 반 칸 " + 닿.length + "개" };
   });
 
-  /* 26. 허물이 하나도 안 났다 */
+  /* 26. 건물 밑바닥이 앉은 칸에는 길이 없다 (2026-12-26)
+     ⚠ 18번은 `건물든칸()` 으로 재는데, 그 함수가 틀렸을 때 **그물이 같이 거짓말을
+        했다** — 게시판 제자리에 길이 깔렸는데도 18번은 「한 칸도 없다」고 했다.
+     ⭐ 그래서 여기서는 `건물든칸()` 을 안 쓰고 **자리에서 곧장 칸을 셈해** 잰다. */
+  잰다("건물이 선 네 반 칸에 길이 없다", function(){
+    var 밟힌것 = [];
+    건물정의.forEach(function(b){
+      if(!건물지었나(b)) return;
+      var 자 = 건물자리(b);
+      var ㅁ = 가까운반칸(자.x, 자.y - 칸세로 / 4);
+      var ra = 반칸i(ㅁ), rb = 반칸j(ㅁ);
+      [[0,0],[-1,0],[0,-1],[-1,-1]].forEach(function(v){
+        if(도로깔렸나(반칸번(ra + v[0], rb + v[1]))) 밟힌것.push(b.이름);
+      });
+    });
+    return { 됨: 밟힌것.length === 0,
+             값: 밟힌것.length ? "⚠ " + 밟힌것.join(" · ") : "한 채도 없다" };
+  });
+
+  /* 27. 건물이 ¼칸 눈금에 딱 앉아 있다 (2026-12-26)
+     ⚠ 건물이 격자에 안 붙어 있던 것이 **길이 붙었다 떨어졌다 한 뿌리**였다. */
+  잰다("건물이 ¼칸 눈금에 딱 앉았다", function(){
+    var 틀어진것 = [];
+    건물정의.forEach(function(b){
+      if(!건물지었나(b)) return;
+      var 자 = 건물자리(b);
+      var ㅁ = 가까운반칸(자.x, 자.y - 칸세로 / 4);
+      var ㅈ = 반칸자리(반칸i(ㅁ), 반칸j(ㅁ));
+      if(Math.abs(ㅈ.x - 자.x) > 0.01 || Math.abs(ㅈ.y + 칸세로/4 - 자.y) > 0.01)
+        틀어진것.push(b.이름);
+    });
+    return { 됨: 틀어진것.length === 0,
+             값: 틀어진것.length ? "⚠ " + 틀어진것.join(" · ") : "다 붙었다" };
+  });
+
+  /* 28. 허물이 하나도 안 났다 */
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
     return { 됨: ㅎ.length === 0, 값: ㅎ.length ? ㅎ.join(" · ") : "없음" };
