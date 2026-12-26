@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>풍년마을 — 떡 팔아서 재벌 만들기</title>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   꿈의마을 결로 입힌 껍데기 (2026-12-22)
+   ⭐ 요점은 **UI 가 풀밭 위에 떠 있다**는 것이다. 어두운 띠로 화면을 가르지 않는다.
+      둥근 크림색 판 · 또렷한 갈색 테두리 · 아래로 떨어지는 그림자 셋이 그 결을 만든다.
+   ⚠ 빛깔을 바꿀 일이 있으면 아래 :root 한 군데만 고친다.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  /* ⭐ **작물을 뿌리에서 조금 더 내린다** (2026-12-25). 기준대로 뿌리를 칸 한가운데에
+     앉히고 나니 대장님이 **「많이 좋아졌다. 지금 위치에서 조금만 보정하자.
+     하단으로 살짝 내리면 딱 보기 좋을거 같다」** 하셨다.
+     ⚠⚠ 이것은 **기준을 바꾸는 것이 아니라 눈에 보기 좋게 다듬는 한 값**이다.
+        그래서 여기 **한 군데에만** 둔다 — 고칠 일이 있으면 이 줄만 고친다.
+     ⚠ `.칸 .풀` 과 `싹틈` 이 둘 다 이 값을 쓴다. 한쪽만 고치면 심을 때 튄다. */
+  --작물내림:5px;
+  --판:#fff6e2;          /* 크림색 판 바탕 */
+  --판글:#4a3415;        /* 판 위에 적는 글씨 */
+  --테:#c89a52;          /* 판 테두리 — 갈색 금빛 */
+  --금:#f5b320;          /* 돈 */
+  --경험:#6fc24a;
+  --익음:#ffd84d;        /* 거둘 때가 된 말풍선 */
+  --풀:#4e7a2e;          /* 풀밭 바깥 — 바닥 그림이 못 덮는 자리 */
+  --그늘:0 3px 0 rgba(120,86,32,.42), 0 6px 14px rgba(24,40,12,.28);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;
+  font-family:"Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+  background:#20341a;color:var(--판글);
+  user-select:none;-webkit-user-select:none}
+body{display:flex;justify-content:center;align-items:stretch}
+
+/* 틀 — 창 높이에 맞춰 늘어난다. 430px 은 휴대폰용 받침 */
+#틀{position:relative;z-index:1;
+  width:100%;max-width:max(430px, calc(100vh * 430 / 860));
+  height:100%;overflow:hidden;background:var(--풀)}
+
+/* ── 풀밭과 농지 — 틀을 꽉 채운다 ──────────────────── */
+#농지판{position:absolute;inset:0;overflow:hidden;background:var(--풀);touch-action:none}
+#농지속{position:absolute;left:0;top:0;transform-origin:0 0}
+#바닥{position:absolute;left:0;top:0;pointer-events:none}
+
+/* ── 농지 칸 ───────────────────────────────────────── */
+/* ⚠ **칸 네모는 짚히지 않는다** (2026-12-25). 칸은 마름모인데 요소는 네모라서,
+   뒷칸 네모가 앞칸의 벼를 덮어 **익은 벼를 짚어도 빈 칸이 잡혔다.**
+   이제 벼(`.풀`)와 말풍선(`.말`)만 짚히고, 빈 땅은 `칸번셈()` 이 마름모로 집는다. */
+.칸{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+/* ⭐ **집어 든 칸의 땅** (2026-12-25) — 집는 동안만 칸 덩이 안에 들어와,
+   땅과 벼가 **한 덩이로** 손을 따라간다. 그동안 바닥 캔버스에서는 빠져 있다.
+   ⚠ 벼(`.풀`)보다 **뒤**에 깔려야 한다. 칸 한가운데에 그림 한가운데를 맞춘다 —
+      바닥 캔버스가 까는 방식과 똑같다 (`기획.md` 의 「🎯 화면의 기준」). */
+.칸 .집은땅{position:absolute;left:50%;top:50%;width:140px;height:140px;
+  transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;z-index:0}
+/* ⚠ 벼 그림은 **짚히지 않는다** (2026-12-25에 되돌림). 벼는 제 칸 중심에서 위로
+   자라 **뒤 칸의 땅을 덮으므로**, 짚히게 두면 뒤 칸을 누를 수가 없다.
+   벼가 선 칸은 격자 계산이 제 칸을 주고, 누를 것은 말풍선이 받는다. */
+/* ⚠⚠⚠ **작물은 뿌리가 칸 기준점에 선다** (2026-12-25). 자리를 네 번 고치고서야
+   까닭을 찾았다. 대장님이 **「기준이 없으니 계산이 자꾸 어긋나는 거잖아」**,
+   이어 **「이미지를 생성할때 이 문제를 통일해서 한번에 잡도록 해라」** 하셨다.
+   ⭐⭐ 그래서 **그림을 넣을 때 통일했다** — `그림넣기.py` 가 작물·건물·도구를
+      **그림 맨 아래 한가운데에 붙여** 앉힌다. **그림 바닥이 곧 뿌리다.**
+      그러니 자리잡기는 `translate(-50%, -100%)` **한 줄로 끝난다.**
+   ⚠⚠ **그림마다 재지 않는다.** 재는 셈은 그림이 늘 때마다 답이 달라져 또 어긋난다.
+      기준은 **그림을 만들어 넣는 자리**에 있다 (`기획.md` 의 「🎯 화면의 기준」). */
+.칸 .풀{position:absolute;left:50%;top:50%;
+  transform:translate(-50%, calc(-100% + var(--작물내림))) scaleX(var(--뒤집, 1));
+  /* ⚠⚠⚠ **커지는 중심도 뿌리에 둔다** (2026-12-25). `scale()` 은 `transform-origin`
+     을 중심으로 커지는데, 기본값이 요소 **한가운데**다. 그래서 싹이 작을 때는 뿌리가
+     위로 올라가 있다가 커지면서 **아래로 내려왔다** — 대장님이 **「심을때는 하단에
+     심어지고 모션이 사라지면서 위로 올라가네」** 하고 짚어 주신 그 튐이다.
+     ⭐ 그림 바닥이 곧 뿌리이므로 중심은 **바닥 한가운데**(`50% 100%`)다 —
+     아무리 커지고 작아져도 뿌리가 제자리에 못 박힌다. */
+  transform-origin:50% 100%;
+  pointer-events:none;filter:drop-shadow(0 3px 3px rgba(20,34,10,.35))}
+
+/* 말풍선 — 꿈의마을은 농지 위에 흰 말풍선을 띄운다 */
+/* ⭐⭐ **말풍선은 그 논 안에 선다** (2026-12-25). 대장님이 **「현재 말풍선이 논을
+   벗어나서 다른 논에 위치해서 생기는 문제일텐데」** 하셨다. 재어 보니 **가로는
+   마름모보다 좁고**(55 대 91px) **세로로 40px 솟아** 있었다 — 마름모 세로가 46px 이니
+   거의 통째로 **윗 칸 자리**였다.
+   ⚠ 말풍선은 **칸 기준점에 매여 있어 벼를 내려도 따라오지 않는다.** 여기를 내린다.
+   ⭐ `top:0` 은 마름모 **위 꼭지**다. 거기서 시작하면 말풍선이 그 논 안에 머문다. */
+.칸 .말{position:absolute;left:50%;top:0;transform:translateX(-50%);
+  z-index:9;
+  display:none;align-items:center;gap:4px;white-space:nowrap;
+  background:var(--판);border:2px solid var(--테);border-radius:99px;
+  padding:3px 9px 3px 5px;box-shadow:0 3px 7px rgba(24,40,12,.3);
+  /* ⚠⚠⚠ **말풍선은 눌림을 가로채면 안 된다** (2026-12-25). 대장님이 **「지금 거두기가
+     표시된 벼때문에 그 위에 잇는 벼가 선택이 안된다. 꼭 거름을 눌러야 하는데 만약
+     논에 작물을 심으려고 할때 문제가 된다」** 하셨다.
+     까닭은 여기 `pointer-events:auto` 였다 — 말풍선은 칸보다 **14px 위로 떠 있어**
+     그 영역이 **뒤쪽 칸을 덮는다.** 앞 칸의 「거두기」 말풍선이 눌림을 먹어 버려
+     뒤 칸은 심지도 거두지도 못했다.
+     ⭐ 말풍선은 **보여 주기만 한다.** 눌림은 농지판까지 가고, 농지판이 그 좌표의
+        칸을 찾아 고른다 — **보이는 그 자리의 칸**이 골라진다.
+     ⚠ 단추(`.거름단추`·`.돌리개`)만 따로 `pointer-events:auto` 로 되살린다. */
+  pointer-events:none}
+.칸 .말.뜸{display:flex}
+.칸 .말::after{content:"";position:absolute;left:50%;bottom:-7px;
+  width:0;height:0;transform:translateX(-50%);
+  border-left:6px solid transparent;border-right:6px solid transparent;
+  border-top:7px solid var(--테)}
+.칸 .말그림{width:20px;height:20px;display:block}
+.칸 .말글{font-size:12px;font-weight:800;color:var(--판글)}
+
+/* 거둘 때가 되면 금빛으로 바뀌고 둥실 떠오른다 — 어디를 누를지 한눈에 */
+.칸.익음 .말{background:var(--익음);border-color:#b8851a}
+.칸.익음 .말::after{border-top-color:#b8851a}
+.칸.익음 .말그림{width:26px;height:26px}
+
+/* 🌿 거름 단추 — 말풍선 오른쪽에 붙는다 (2026-12-25).
+   ⚠ 거름이 있고 아직 안 익었을 때만 선다. 없으면 `display:none` 이라 평소 화면은 그대로다.
+   ⚠⚠ 말풍선이 `pointer-events:none` 이므로 **단추만 되살린다** (2026-12-25).
+      안 되살리면 눌리지 않는다.
+   ⚠ 눌린 것이 농지판까지 가지 않게 **스크립트에서도 끊는다** — 안 끊으면 거들기가 함께 일어난다. */
+.칸 .거름단추{display:none;flex:0 0 auto;margin-left:3px;
+  width:25px;height:25px;padding:0;border-radius:50%;
+  border:2px solid #7a5a2e;background:linear-gradient(#f3dfae,#d8b878);
+  line-height:0;cursor:pointer;font-family:inherit;
+  box-shadow:0 2px 0 #5e4420;overflow:hidden;pointer-events:auto}
+/* ⚠ 그림을 틀보다 조금 크게 담아 **더미가 꽉 차** 보이게 한다 — 작게 넣으면 점처럼 보인다 */
+.칸 .거름단추 img{width:23px;height:23px;object-fit:contain;display:block;
+  margin:-1px auto 0;pointer-events:none}
+.칸 .거름단추:active{transform:translateY(1px);box-shadow:0 1px 0 #3c6f26}
+.칸.익음 .거름단추{display:none !important}
+/* ⚠⚠⚠ **작물은 움직이지 않는다** (2026-12-25). 익은 칸이 `둥실` 로 1.15초마다
+   위아래로 흔들렸는데, 대장님이 **「거두기 말풍선이 있는 벼는 위아래로 춤을 추고 있지.
+   어지럽다. 움직이지않고 고정시켜라. 혹시 갓 심은 작물도 위아래로 움직이는것은 아니지.
+   다 고정시켜라」** 하셨다.
+   ⭐ 익은 칸은 **금빛 말풍선과 「거두기」 글자**로 넉넉히 눈에 띈다 — 흔들 까닭이 없다.
+   ⚠⚠ **늘 흔들리는 것만 세운다.** 이어서 대장님이 **「변화할때만 움직이는 효과가
+      있으면 된다」** 하셨다. 심을 때 톡 튀어나오는 `싹틈` 은 **그대로 둔다** —
+      0.45초 돌고 멎으므로 어지럽지 않고, 무엇이 바뀌었는지 알려 준다. */
+
+/* ── 위 — 꿈의마을처럼 **짙은 알약에 그림이 왼쪽으로 삐져나온** 모양 ──
+   ⭐ 크림색 판에 담으니 무엇을 뜻하는지 안 읽히셨다 (2026-12-22). 꿈의마을은
+      ①그림을 크고 또렷하게 ②짙은 알약에 ③흰 글씨로 적는다. 그 셋을 그대로 따른다. */
+#위{position:absolute;left:0;right:0;top:0;z-index:4;
+  display:flex;align-items:center;gap:10px;padding:10px 12px;pointer-events:none}
+.재물{display:flex;align-items:center;gap:7px;pointer-events:auto;
+  background:rgba(30,44,20,.84);border:2px solid rgba(255,255,255,.26);
+  border-radius:99px;padding:4px 16px 4px 5px;
+  box-shadow:0 3px 0 rgba(20,34,12,.4), 0 5px 12px rgba(20,34,12,.35)}
+/* ⭐ **글 안에 넣는 작은 그림** (2026-12-25). 보상 글의 거름이 이모지 🌿 였는데
+   대장님이 **「거름의 이미지가 교체가 안되었다」** 하셔서 퇴비 그림으로 바꿨다.
+   ⚠ `em` 으로 적어 **글자 크기를 따라가게** 한다 — 알림이든 창이든 글줄에 맞는다. */
+.글속그림{width:1.25em;height:1.25em;vertical-align:-0.3em;object-fit:contain;
+  display:inline-block}
+
+.재물글{color:#fff;font-size:16.5px;font-weight:900;white-space:nowrap;
+  text-shadow:0 1px 2px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+
+/* 돈 — 금빛 동전.
+   ⚠⚠ 2026-12-25에 **한 치수 줄였다가 그날 다시 키웠다.** 줄이고 나니 대장님이
+      **「돈을 표시하는 칸이 너무 작다」** 하셨다. 돈이 「4전 5,000푼」처럼
+      길어지는 것보다 **평소에 잘 보이는 것**이 먼저다. */
+/* ⭐⭐ **돈은 어디서나 돈주머니다** (2026-12-25). 윗줄만 금빛 ₩ 동전이고 보상 글·
+   건설 창·주문 창·도움말은 💰 돈주머니여서 **같은 돈이 두 모습**이었다 — 경험이
+   별과 다이아로 갈려 있던 것과 같은 어긋남이다. 대장님이 **「메인화면의 돈표시도
+   돈주머니로 교체하자..그게 더 이쁘다」**, **「다 돈주머니로 하자고」** 하셨다.
+   ⚠ 그래서 **금빛 원을 걷어냈다** — 이모지가 제 빛깔을 가지고 있어 원을 두르면
+      가려지고 작아 보인다. 그림자만 남겨 윗줄의 다른 것들과 결을 맞춘다. */
+.동전{width:32px;height:32px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;line-height:1;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+
+/* 단계 — 파란 **다이아** (2026-12-22에 별에서 바꾸셨다).
+   테두리를 못 두르므로 흰 다이아 위에 작은 파란 다이아를 겹친다.
+   ⚠ 숫자를 다이아 **안에** 넣으면 clip-path 가 글자를 잘라 안 보인다 (겪음).
+      숫자는 다이아 **위에 따로 얹는다.** */
+/* ⚠⚠ 2026-12-25에 **줄였다가 그날 다시 늘렸고, 끝내 「탄력」으로 바꿨다.**
+   처음에는 `flex:1` 이라 남는 폭을 **다 먹어** 화면 끝까지 늘어났고, 고정 폭 78px 로
+   줄이니 이번에는 **「경험치게이지는 너무 짧고..ㅠㅠ」** 하셨다. 그래서 132px 로
+   늘렸더니, 이어 대장님이 **「돈을 표현하는 단위가 4가지인데 그 4가지가 다 들어갈수
+   있게 해야한다. 물론 처음부터 그렇게 넓게 하지말고 줄었다가 늘었다가 탄력적으로」**
+   하셨다.
+   ⭐⭐ **고정 폭으로는 둘 다 만족할 수 없다.** 그래서 자리를 이렇게 나눈다 —
+      **돈 칸이 먼저 제 글만큼 가져가고**(`flex:0 0 auto` 라 절대 줄지 않는다),
+      **경험 칸이 남는 만큼 쓴다**(`flex:1 1 auto`, 64 ~ 132px 사이에서 늘고 준다).
+      돈이 「9,999관 9,999냥」처럼 길어지면 막대가 줄고, 「30푼」이면 끝까지 늘어난다.
+   ⚠ `min-width:0` 이 없으면 flex 항목은 **제 내용보다 작아지지 않아** 밖으로 넘친다. */
+#돈칸{flex:0 0 auto}
+#단계칸{flex:1 1 auto;min-width:0;justify-content:flex-end}
+.다이아틀{width:34px;height:34px;flex:0 0 auto;position:relative;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.다이아,.다이아속{position:absolute;
+  clip-path:polygon(20% 0%, 80% 0%, 100% 35%, 50% 100%, 0% 35%)}
+.다이아{left:0;top:0;width:34px;height:34px;background:#fff}
+.다이아속{left:3px;top:3px;width:28px;height:28px;
+  background:linear-gradient(#7fd8ff 0%, #35a8ef 46%, #0f66bd 100%)}
+#단계뱃지{position:absolute;left:0;top:0;width:34px;height:34px;
+  display:flex;align-items:center;justify-content:center;padding-bottom:11px;
+  color:#fff;font-size:13px;font-weight:900;
+  text-shadow:0 1px 0 #0b3f78, 0 2px 3px rgba(0,0,0,.55)}
+
+/* 경험 막대 — 숫자를 막대 **위에** 얹는다 */
+#경험틀{flex:1 1 auto;width:132px;min-width:64px;max-width:132px;position:relative;height:16px;border-radius:99px;
+  background:rgba(0,0,0,.42);border:2px solid rgba(255,255,255,.2);overflow:hidden}
+#경험막대{height:100%;width:0;border-radius:99px;
+  background:linear-gradient(#b4f07e,#5fb636);transition:width .25s}
+#단계글{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75);
+  font-variant-numeric:tabular-nums}
+
+/* ── 아래 — 주문 단추 하나만 ──────────────────────
+   ⭐ 2026-12-22에 **창고 띠를 걷었다.** 심을 작물은 칸을 눌러 고른다. */
+#아래{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:0 10px 10px;
+  display:flex;align-items:flex-end;justify-content:flex-end;gap:9px}
+
+/* ⭐ 주문판은 늘 펴두지 않는다 (2026-12-22). 이 단추를 눌러야 뜬다 */
+/* 보낼 수 있는 주문이 몇인지 — 없으면 안 뜬다 */
+#주문셈{position:absolute;right:-5px;top:-6px;min-width:22px;height:22px;
+  border-radius:99px;background:linear-gradient(#7fd24f,#3f9c22);
+  border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.35);
+  display:none;align-items:center;justify-content:center;
+  font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+#주문셈.뜸{display:flex}
+
+/* ── 마을에 선 건물 ─────────────────────────────── */
+/* ⚠ x·y 는 **밑바닥이 닿는 자리**다. 그래서 아래쪽 가운데를 그 점에 맞춘다 */
+.건물{position:absolute;transform:translate(-50%,-100%);cursor:pointer;
+  filter:drop-shadow(0 4px 5px rgba(20,34,10,.42))}
+.건물{touch-action:none}
+.건물:active{transform:translate(-50%,-100%) translateY(2px)}
+/* 꾹 눌러 집힌 동안 — 살짝 떠오르고 그림자가 깊어진다 */
+.건물.집힘{z-index:30;cursor:grabbing;
+  transform:translate(-50%,-100%) translateY(-10px) scale(1.04);
+  filter:drop-shadow(0 14px 11px rgba(20,34,10,.5))}
+.건물.집힘:active{transform:translate(-50%,-100%) translateY(-10px) scale(1.04)}
+.건물 img{width:100%;height:auto;display:block;pointer-events:none}
+
+/* ⭐ 돌리개 — 집었다 놓으면 그 건물에 붙는다. 누를 때마다 좌우가 바뀐다 (2026-12-22) */
+.돌리개{position:absolute;right:2px;bottom:2px;width:32px;height:32px;padding:0;
+  border:2px solid #fff;border-radius:50%;cursor:pointer;display:none;z-index:5;
+  font-family:inherit;font-size:16px;font-weight:900;line-height:1;color:#fff;
+  background:linear-gradient(#7fd24f,#3f9c22);
+  box-shadow:0 2px 5px rgba(0,0,0,.4);
+  align-items:center;justify-content:center}
+.돌리개:active{transform:translateY(2px)}
+.건물.고름 .돌리개{display:flex}
+.건물.집힘 .돌리개{display:none}
+/* ⭐ **논·밭도 같다** (2026-12-25). 집었다 놓으면 돌리개가 붙는다.
+   ⚠ `.칸` 은 `pointer-events:none` 이라 단추만 되살린다 — 안 그러면 눌리지 않는다.
+   ⚠ 칸은 건물보다 작으니 돌리개도 한 치수 줄이고, 마름모 **오른쪽 모서리**에 붙인다. */
+.칸.고름 .돌리개{display:flex}
+.칸.집힘 .돌리개{display:none}
+.칸 .돌리개{width:26px;height:26px;font-size:13px;right:6px;bottom:4px;
+  pointer-events:auto}
+
+/* ── 아래 단추 넷 — 도움말·설정 / 창고·주문 ──────── */
+.아래단추{position:relative;flex:0 0 auto;width:64px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-family:inherit;color:var(--판글);
+  background:var(--판);border:2px solid var(--테);border-radius:16px;
+  box-shadow:var(--그늘);padding:6px 3px 5px}
+.아래단추:active{transform:translateY(2px)}
+.아래단추 .단추글{font-size:11px;font-weight:900}
+/* 도움말과 설정은 왼쪽, 창고와 주문은 오른쪽으로 갈라 세운다 */
+.아래틈{flex:1 1 auto;min-width:0}
+
+#도움말단추 .물음표{width:32px;height:28px;display:flex;align-items:center;
+  justify-content:center;font-size:23px;font-weight:900;color:#3f8fd0;
+  text-shadow:0 2px 0 rgba(0,0,0,.18)}
+/* 톱니 — 가운데 구멍 뚫린 동그라미에 이가 넷 */
+#설정단추 .톱니{width:32px;height:28px;position:relative}
+#설정단추 .톱니::before{content:"";position:absolute;left:4px;top:1px;
+  width:24px;height:24px;border-radius:50%;
+  background:#9a8a70;border:2px solid #6d5f4a;
+  box-shadow:inset 0 0 0 5px var(--판)}
+#설정단추 .톱니::after{content:"";position:absolute;left:0;top:9px;
+  width:32px;height:8px;background:#9a8a70;border:2px solid #6d5f4a;border-radius:2px}
+
+/* ── 아래 단추 속 그림 ───────────────────────────── */
+/* ⭐ 2026-12-22에 `창고아이콘`·`주문아이콘` 을 받아 넣었다.
+   전에는 CSS 로 헛간과 상자를 그려 썼다 */
+.단추그림{width:34px;height:34px;display:block;pointer-events:none}
+
+/* ── 창고 창 ─────────────────────────────────────── */
+#창고칸{display:flex;flex-direction:column;gap:8px}
+.창고줄{display:flex;flex-direction:column;gap:7px;
+  background:#f7e7c4;border:2px solid #dcbd84;border-radius:15px;padding:7px 9px 9px}
+.창고윗줄{display:flex;align-items:center;gap:10px}
+.창고윗줄 img{width:38px;height:38px;flex:0 0 auto;display:block}
+.창고속{flex:1;min-width:0}
+.창고이름{font-size:14px;font-weight:900}
+.창고셈{font-size:11px;font-weight:800;opacity:.65}
+.창고막대{margin-top:3px;height:8px;border-radius:99px;
+  background:#e2d2b0;border:1px solid #c6ab7c;overflow:hidden}
+.창고막대 i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(#8cd45f,var(--경험))}
+
+/* ⭐ 몇 개 팔지 고르는 줄 — ＋·－ 와 슬라이더 (2026-12-22) */
+.창고아랫줄{display:flex;align-items:center;gap:7px}
+.창고아랫줄.빔{justify-content:center;font-size:11px;font-weight:800;opacity:.5;padding:5px 0}
+.셈단추{flex:0 0 auto;width:30px;height:30px;border:2px solid #c09a5c;border-radius:9px;
+  cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;line-height:1;
+  color:#6b4e1e;background:#fff6e2;box-shadow:0 2px 0 #c09a5c;padding:0}
+.셈단추:active{transform:translateY(2px);box-shadow:none}
+.창고슬라이더{flex:1;min-width:40px;height:30px;margin:0;cursor:pointer;
+  -webkit-appearance:none;appearance:none;background:transparent}
+.창고슬라이더::-webkit-slider-runnable-track{height:9px;border-radius:99px;
+  background:#e2d2b0;border:1px solid #c6ab7c}
+.창고슬라이더::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:21px;height:21px;margin-top:-7px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%, #fff, #f0dcb4 60%, #c09a5c);
+  border:2px solid #8a6330;box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.창고슬라이더::-moz-range-track{height:9px;border-radius:99px;
+  background:#e2d2b0;border:1px solid #c6ab7c}
+.창고슬라이더::-moz-range-thumb{width:19px;height:19px;border-radius:50%;
+  background:#f0dcb4;border:2px solid #8a6330;box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.팔기단추{flex:0 0 auto;padding:8px 11px;font-size:11.5px;white-space:nowrap}
+#창고꼬리{margin-top:10px;font-size:11px;font-weight:700;opacity:.6;line-height:1.5}
+
+/* ── 도움말 ───────────────────────────────────────
+   ⭐ 하는 법만이 아니라 **벼농사와 쌀 이야기**를 함께 담는다 (2026-12-22). */
+#도움말판{max-height:calc(100% - 20px);display:flex;flex-direction:column}
+#도움말칸{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px}
+/* ⭐ 2026-12-25에 대장님이 **「도움말에 찾기 기능이 있어야 한다」**,
+   **「도움말이 지금처럼 있으면 안된다」**, **「검색하면 그 내용을 보여주도록 해라」**
+   하셔서 바꿨다. 전에는 여섯 항목의 글이 한 덩이로 다 펼쳐져 있었다.
+   이제 머리만 늘어서고, 누르거나 낱말을 찾으면 그 글이 펼쳐진다. */
+#도움말찾기줄{position:relative;display:flex;align-items:center;margin-bottom:11px}
+#도움말돋보기{position:absolute;left:11px;font-size:14px;pointer-events:none;opacity:.6}
+#도움말찾기{flex:1;min-width:0;font-family:inherit;font-size:13px;font-weight:700;
+  color:var(--판글);padding:10px 34px 10px 33px;
+  background:#fffaf0;border:2px solid #dcbd84;border-radius:14px;
+  -webkit-appearance:none;appearance:none}
+#도움말찾기::-webkit-search-cancel-button{display:none}
+#도움말찾기:focus{outline:none;border-color:#b98f49;background:#fff}
+#도움말찾기::placeholder{font-weight:600;opacity:.5}
+#도움말지우기{position:absolute;right:7px;width:24px;height:24px;
+  display:none;align-items:center;justify-content:center;
+  font-family:inherit;font-size:13px;font-weight:900;color:#8a6a3a;cursor:pointer;
+  background:#efdcb8;border:none;border-radius:50%}
+#도움말찾기줄.찼음 #도움말지우기{display:flex}
+
+.도움{margin-bottom:8px;background:#f7e7c4;border:2px solid #dcbd84;
+  border-radius:15px;overflow:hidden}
+.도움:last-child{margin-bottom:0}
+.도움머리{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  width:100%;text-align:left;cursor:pointer;
+  font-family:inherit;font-size:13.5px;font-weight:900;color:#6b4e1e;
+  padding:11px 12px;background:none;border:none}
+.도움화살{flex:0 0 auto;font-size:11px;opacity:.65}
+.도움글{font-size:12.5px;font-weight:600;line-height:1.75;color:#5c4423;
+  padding:0 12px 12px}
+.도움글 b{color:#2f6f1f}
+.도움.접힘 .도움글{display:none}
+/* 찾은 낱말 — 노랗게 표시한다 */
+.도움 mark{background:#ffe08a;color:#5a3d10;border-radius:4px;padding:0 2px}
+#도움없음{font-size:12.5px;font-weight:700;opacity:.7;line-height:1.8;
+  text-align:center;padding:22px 6px}
+/* ⭐ 도움말 밑의 「더 찾아보기」 — 실제 논을 볼 수 있는 자리로 건너뛰는 링크 (2026-12-25) */
+.도움자료{margin-top:10px;padding:9px 11px;border-radius:9px;
+  background:#f1f6ec;border:1px solid #d6e3c8;line-height:1.95;font-size:13px}
+.도움자료 a{color:#2f6f3f;text-decoration:underline;word-break:keep-all}
+.도움자료 a:hover{color:#1d4f29}
+
+/* ── 설정 ─────────────────────────────────────────── */
+/* ⭐ 설정 창 맨 위의 게임 이름과 부제목 (2026-12-25) */
+.게임이름줄{text-align:center;padding:4px 0 12px;margin-bottom:10px;
+  border-bottom:2px dashed rgba(0,0,0,.12)}
+.게임이름{font-size:21px;font-weight:900;color:#2f6f3f;letter-spacing:-.5px}
+.게임부제{font-size:12.5px;font-weight:800;color:var(--판글);opacity:.7;margin-top:3px}
+#설정칸{display:flex;flex-direction:column;gap:9px}
+.설정줄{display:flex;align-items:center;gap:10px;
+  background:#f7e7c4;border:2px solid #dcbd84;border-radius:15px;padding:9px 10px}
+.설정속{flex:1;min-width:0}
+.설정이름{font-size:13.5px;font-weight:900}
+.설정풀이{font-size:11px;font-weight:700;opacity:.65;line-height:1.5;margin-top:2px}
+.설정줄 .btn{flex:0 0 auto;padding:8px 12px;font-size:12px}
+.btn.빨강{background:linear-gradient(#f08b7a,#cf3b26);box-shadow:0 3px 0 #96240f}
+
+/* ── 아직 안 지은 시설 — 흐린 자리로 보인다 ───────── */
+/* ⚠ `.안지음` 꾸밈은 2026-12-25에 걷었다 — 대장님이 **「지도에 흐릿하게 건물을
+   표시하지 말아라」** 하셨다. 안 지은 시설은 지도에 아예 안 선다. 건설 창에서 고른다. */
+/* ── 연구소 창 ────────────────────────────────────── */
+#연구칸{display:flex;flex-direction:column;gap:9px}
+.연구줄{background:#f7e7c4;border:2px solid #dcbd84;border-radius:15px;padding:9px 10px}
+/* ⭐ **연구 이름 뒤의 단계 표시** (2026-12-25) — 도정 기술처럼 단계가 있는 연구에 붙는다 */
+.연구단계{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:99px;
+  background:rgba(120,170,60,.3);border:1px solid rgba(160,210,90,.5);
+  font-size:11px;font-weight:900;color:#dff0bb;vertical-align:1px}
+.연구이름{font-size:14px;font-weight:900;margin-bottom:3px}
+.연구풀이{font-size:11.5px;font-weight:700;opacity:.7;line-height:1.55}
+.연구아래{display:flex;align-items:center;gap:9px;margin-top:7px}
+.연구값{flex:1;min-width:0;font-size:12px;font-weight:800;color:#6b4e1e}
+.연구줄 .btn{flex:0 0 auto;padding:8px 12px;font-size:12px}
+.연구막대{flex:1;height:11px;border-radius:99px;
+  background:#e2d2b0;border:1px solid #c6ab7c;overflow:hidden}
+.연구막대 i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(#8cd45f,var(--경험));transition:width .4s}
+.연구끝{flex:1;font-size:12.5px;font-weight:900;color:#2f6f1f}
+.연구가름{height:2px;background:#e2cfa6;margin:9px 0 7px}
+
+/* ── ⬆ 시설 올리기 줄 ─────────────────────────────── */
+/* ⭐ 창고 창과 시설 창 둘 다에 선다. 창고 창에서는 품목 줄 아래에 붙으므로 위에 틈을 준다 */
+.올림줄{margin-top:10px;background:#f1e4cc;border-color:#d3bd94}
+.올림줄 .연구값{font-size:11.5px;line-height:1.6}
+.올림줄 .연구값 b{font-weight:900;color:#4a7a24}
+.올림줄 .연구값 b.모자람{color:#c0392b}
+.올림단{font-size:11.5px;font-weight:800;color:#8a6a2e;margin-left:4px}
+
+/* ── 🚂 기차 — 무역 (2026-12-25) ─────────────────── */
+/* ⭐ 주문과 달리 **세로로 쌓는다** — 짐칸이 서넛이라 가로로는 안 들어간다 */
+#기차칸{display:flex;flex-direction:column;gap:9px;max-height:52vh;overflow-y:auto}
+.기차{background:#fff8e6;border:2px solid #e2cb97;border-radius:15px;padding:9px 10px}
+.기차띠{font-size:11.5px;font-weight:900;color:#8a6b2e;margin-bottom:7px}
+.짐칸들{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.짐칸{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:9px;
+  background:#f3e6c6;border:1.5px solid #ddc9a0}
+.짐칸 img{width:24px;height:24px;object-fit:contain}
+.짐칸 span{font-size:11.5px;font-weight:900;color:#6b5a32}
+.짐칸.넉넉{background:#e7f3d4;border-color:#9ec46a}
+.짐칸.모자람{background:#f7e2de;border-color:#d9a79c}
+.기차.기다림{display:flex;align-items:center;justify-content:center;min-height:92px;
+  background:rgba(0,0,0,.05);border-style:dashed}
+.기차.거들수있음{cursor:pointer}
+.기차.거들수있음:active{transform:translateY(2px)}
+.거들라{margin-top:6px;font-size:11px;font-weight:900;color:#4a7a24}
+.거들라.끝{color:#9a9183}
+.거들남{font-size:10.5px;font-weight:800;color:#8a8275}
+#기차셈글{margin-top:9px;font-size:11.5px;font-weight:800;color:#8a7f6a;text-align:center}
+
+/* ── 🚚 주문을 실어 가는 트럭 (2026-12-25) ────────── */
+/* ⭐ 대장님이 **「주문보내기를 누르면 트럭에 물건이 담기고 트럭이 이동하는것이지」**
+   하셔서, 보내기를 누르면 트럭이 **창고에서 그 손님의 건물까지** 달려간다.
+   ⚠ `농지속` 안에 두어 지도를 끌거나 키워도 함께 움직인다. */
+.달리는트럭{position:absolute;width:96px;z-index:7;pointer-events:none;
+  transition:left 1.6s cubic-bezier(.35,.05,.3,1), top 1.6s cubic-bezier(.35,.05,.3,1),
+             opacity .4s ease;
+  filter:drop-shadow(0 4px 5px rgba(20,34,12,.4))}
+.달리는트럭.닿음{opacity:0}
+/* ⭐ 주문 항목에 적는 건물 이름 — 트럭이 갈 곳이다 */
+.손님집{font-size:10.5px;font-weight:800;color:#8a7f6a;margin-top:1px}
+
+/* ── 🗑️ 주문 버리기와 기다리는 자리 (2026-12-25) ──── */
+/* ⭐ 채울 수 없는 주문에 자리가 묶이지 않게 하는 길이다 */
+.버리기{margin-top:5px;width:100%;padding:5px 0;border-radius:9px;cursor:pointer;
+  background:rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.14);
+  color:#7a7367;font-size:12px;font-weight:800;font-family:inherit}
+.버리기:hover{background:rgba(0,0,0,.16);color:#3f3a32}
+/* ⭐ 아직 안 찬 자리 — 언제 오는지 보여준다 */
+.주문.기다림{display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.05);border-style:dashed;border-color:rgba(0,0,0,.18)}
+.기다림글{text-align:center;font-size:12px;line-height:1.65;color:#8a8275}
+.기다림글 b{color:#4a7a24;font-size:14px}
+
+/* ── ⭐ 특별주문 ─────────────────────────────────── */
+/* 보통 주문과 한눈에 갈리게 테두리를 금빛으로 두르고 바탕을 밝힌다 */
+.주문.특별{border-color:var(--금);background:#fff3d4;
+  box-shadow:0 0 0 2px rgba(245,179,32,.25)}
+.특별띠{font-size:11.5px;font-weight:900;color:#9a6b00;margin-bottom:7px}
+.자재값{font-size:12px;font-weight:900;color:#6b4e1e;margin-left:6px}
+#특별알림{margin-top:9px;font-size:11.5px;font-weight:700;
+  opacity:.65;text-align:center;line-height:1.5}
+#특별알림:empty{display:none}
+
+/* ── ✋ 농사 도구 — 손과 낫 ───────────────────────
+   ⭐ 2026-12-25. 손가락·마우스를 따라다닌다. 덮개(z-index 8)보다 아래에 둔다. */
+#도구{position:fixed;z-index:6;pointer-events:none;
+  width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 3px 4px rgba(20,34,10,.45))}
+#도구 img{width:52px;height:52px;object-fit:contain;display:block}
+/* ⚠ 도구가 떠 있는 동안은 브라우저 손가락 커서를 숨긴다 — 둘로 보인다 */
+#농지판.도구중, #농지판.도구중 .칸{cursor:none}
+/* ⚠ 단추 위에서는 **보통 손가락 커서**로 되돌린다 — 도구를 치웠는데 커서까지
+   없으면 무엇을 누르는지 안 보인다 (2026-12-25) */
+#농지판.도구중 .거름단추, #농지판.도구중 .돌리개{cursor:pointer}
+.도구글자{font-size:33px;line-height:1}
+/* ⏸ 낫 그림을 받기 전까지 쓰는 임시 모습 — 굽은 날과 나무 자루 */
+.낫모양{position:relative;width:42px;height:42px;display:block}
+.낫모양::before{content:"";position:absolute;left:6px;top:3px;
+  width:30px;height:30px;border:5px solid;border-radius:50%;
+  border-color:#cfd5dd transparent transparent #cfd5dd;
+  transform:rotate(22deg)}
+.낫모양::after{content:"";position:absolute;left:3px;top:21px;
+  width:8px;height:21px;background:#8a5a2b;border-radius:4px;
+  transform:rotate(26deg)}
+/* ⚠⚠ **그림에서 「일하는 끝」이 마우스 자리에 와야 한다** (2026-12-25).
+   대장님이 **「손을 논의 가운데에 위치하고 클릭하면 그 위의 논에 심어진다」** 하셨다.
+   까닭은 **손가락 끝이 마우스보다 20픽셀 아래에 그려져 있었기** 때문이다 —
+   보시는 손가락 끝과 실제로 눌리는 자리가 달라, 아이소메트릭에서 한 칸 뒤가 잡혔다.
+   ⚠ 그래서 손은 **그림 아래 끝이 마우스에 닿도록** 올린다. 손가락 끝이 가로로는
+      가운데보다 조금 왼쪽에 있으므로 가로도 -45% 로 당긴다.
+   ⚠ **그림을 새로 받으면 이 수치를 다시 맞춘다.** 손가락 끝이 그림 어디에 있느냐에 달렸다. */
+/* ⚠ 낫이 손보다 커 보여 42픽셀로 줄였다 — 낫은 대각선이라 네모 칸을 꽉 채운다 */
+/* ⚠⚠ **낫은 좌우를 뒤집어 날이 왼쪽으로 오게 한다** (2026-12-25). 대장님이
+   **「현재 날이 우측으로 잇으면 어색해 보인다. 왜냐고 보통 오른손잡이가 많아서」**
+   하셨다. 오른손으로 쥐면 날이 몸 왼쪽으로 뻗어 나가는 것이 제 모습이다.
+   ⚠ 그림 파일은 날이 오른쪽인 채로 두고 **화면에서만 뒤집는다** — 그래야
+      `그림원본` 에 남는 그림과 이미지메이커에 드린 설명 글이 서로 맞는다. */
+#도구.낫 img, #도구.낫 .낫모양{transform:scaleX(-1)}
+#도구.손{transform:translate(-45%,-92%)}
+#도구.낫{transform:translate(-62%,-66%)}
+#도구.낫 img{width:42px;height:42px}
+#도구.손.씀{animation:손찍기 .26s ease}
+#도구.낫.씀{animation:낫휘두르기 .3s ease}
+@keyframes 손찍기{
+  0%  {transform:translate(-45%,-92%) scale(1)}
+  45% {transform:translate(-45%,-80%) scale(.88)}
+  100%{transform:translate(-45%,-92%) scale(1)}
+}
+/* ⚠ 날이 왼쪽으로 뒤집혔으므로 **휘두르는 방향도 반대**다 — 시계 방향으로 내리친다 */
+@keyframes 낫휘두르기{
+  0%  {transform:translate(-62%,-66%) rotate(0)}
+  40% {transform:translate(-62%,-66%) rotate(34deg)}
+  100%{transform:translate(-62%,-66%) rotate(0)}
+}
+
+/* ── 🔨 건설 창 ──────────────────────────────────── */
+#건설단추 .망치{width:32px;height:28px;display:flex;align-items:center;
+  justify-content:center;font-size:21px;line-height:1}
+#건설칸{max-height:min(66vh,470px);overflow-y:auto}
+.건설줄{display:flex;align-items:center;gap:11px;
+  background:var(--줄);border:2px solid var(--줄테);border-radius:16px;
+  padding:9px 11px;margin-bottom:9px}
+.건설줄:last-child{margin-bottom:0}
+.건설줄 img{width:62px;height:62px;object-fit:contain;flex:0 0 auto}
+/* ⚠ 단추가 좁아지면 「짓기」가 두 줄로 쪼개진다 — 줄바꿈을 막는다 */
+.건설줄 .btn{flex:0 0 auto;white-space:nowrap;align-self:center}
+.건설속{flex:1 1 auto;min-width:0}
+.건설이름{font-size:13.5px;font-weight:900;margin-bottom:3px}
+.건설풀이{font-size:11.5px;font-weight:700;opacity:.7;line-height:1.5}
+.건설값{font-size:12px;font-weight:800;margin-top:5px}
+.건설값.모자람{color:#c0392b}
+.건설잠김{font-size:11.5px;font-weight:800;color:#8a6a2e;margin-top:5px}
+.건설줄.잠김 img{filter:grayscale(1);opacity:.45}
+#건설빔{font-size:12px;font-weight:700;opacity:.65;text-align:center;
+  line-height:1.6;padding:14px 4px}
+
+/* ── ⊕ 구역 팻말과 구역 창 ───────────────────────── */
+/* 안 산 구역 한가운데에 선다. 누르면 사는 창이 뜬다 */
+.구역팻말{position:absolute;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:9px 13px;cursor:pointer;touch-action:none;
+  background:rgba(255,246,226,.82);
+  border:3px dashed var(--테);border-radius:18px;
+  color:var(--판글);font-family:inherit;
+  box-shadow:0 4px 12px rgba(14,26,8,.3)}
+.구역팻말:active{transform:translate(-50%,-50%) translateY(2px)}
+.구역더{font-size:22px;font-weight:900;line-height:1;color:#8a6330}
+.구역글{font-size:11.5px;font-weight:900;white-space:nowrap}
+#구역칸 .연구줄{margin-bottom:0}
+.구역칸셈{font-size:12px;font-weight:800;color:#6b4e1e;margin-top:3px}
+/* ═════════════ ⚙ 공장 칸판 (2026-12-25) ═════════════
+   ⚠ 대장님이 **「지금 정미소를 눌렀을때 보이는 모습이 영 이쁘지가 않다」** 하셨다.
+      전에는 칸마다 글 줄이 하나씩 길게 쌓여 스크롤만 길고 무엇이 무엇인지 안 보였다.
+   ⭐ 꿈의마을처럼 **칸을 네모로 나란히** 놓고, 만들 것은 **그림 단추**로 고른다. */
+#칸판{background:#f7e7c4;border:2px solid #dcbd84;border-radius:15px;padding:11px 9px}
+.칸판머리{display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;font-weight:900;color:#6b4e1e;margin-bottom:9px}
+.칸판머리 .셈{font-weight:800;opacity:.75}
+.칸들{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.일칸{width:54px;height:62px;border-radius:13px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;padding:3px;position:relative;
+  box-sizing:border-box;cursor:default;transition:transform .12s}
+.일칸 img{width:30px;height:30px;object-fit:contain;display:block}
+.일칸 .남은{font-size:9.5px;font-weight:900;color:#6b4e1e;line-height:1}
+.일칸 .칸막대{width:38px;height:4px;border-radius:99px;background:#e4d3ac;overflow:hidden}
+.일칸 .칸막대 i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#8fc24a,#5ea32a)}
+.일칸.빔{border:2px dashed #c9ad7a;background:rgba(255,255,255,.4)}
+.일칸.빔 .빈글{font-size:19px;font-weight:900;color:#c9ad7a;line-height:1}
+.일칸.참{border:2px solid #dcbd84;background:#fffdf6;cursor:pointer}
+.일칸.참:active{transform:scale(.93)}
+.일칸.다{border:2px solid #5ea32a;background:#edf8e2;cursor:pointer}
+.일칸.다 .다글{font-size:10px;font-weight:900;color:#3d7a1c;line-height:1}
+.일칸.잠김{border:2px dashed #cdbfa6;background:rgba(0,0,0,.035);opacity:.6}
+.일칸.잠김.살수있다{cursor:pointer;opacity:.85;border-color:#d8a93a}
+.일칸.잠김 .잠글{font-size:16px;line-height:1}
+.일칸.잠김 .잠값{font-size:9px;font-weight:800;color:#8a7a5c;line-height:1}
+
+/* 만들 것 — 그림 단추 */
+.만들것머리{font-size:12px;font-weight:900;color:#6b4e1e;margin:12px 0 7px}
+.만들것들{display:flex;flex-wrap:wrap;gap:7px}
+.만들것{flex:1 1 calc(50% - 4px);min-width:0;background:#fffdf6;border:2px solid #e2cfa6;
+  border-radius:13px;padding:8px 5px 9px;text-align:center;cursor:pointer;
+  box-sizing:border-box;transition:transform .12s}
+.만들것:active{transform:scale(.95)}
+.만들것.못함{opacity:.45;cursor:default}
+.만들것 img{width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 3px}
+.만들것 .이름{font-size:12.5px;font-weight:900;color:#4a3a1c}
+.만들것 .드는{font-size:10px;font-weight:700;color:#6b4e1e;opacity:.8;line-height:1.5;margin-top:2px}
+.만들것 .드는 b{font-weight:900;color:#c0392b}
+.만들것 .때{font-size:10px;font-weight:800;color:#7a6a46;margin-top:2px}
+
+/* 칸 늘리기 — 한 줄로 짧게 */
+.칸사기{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;
+  border-top:1px dashed #e0d2b4}
+.칸사기 .글{flex:1;min-width:0;font-size:11px;font-weight:800;color:#6b4e1e;line-height:1.45}
+.칸사기 .글 b{font-weight:900;color:#4a7a24}
+.칸사기 .글 b.모자람{color:#c0392b}
+.칸사기 .btn{flex:0 0 auto;padding:7px 11px;font-size:11.5px}
+/* ── 👇 할 일이 가리키는 화살표 (2026-12-25) ──────────────
+   ⚠ **누를 수 없어야 한다** — 논 위에 서므로 `pointer-events:none` 이 없으면
+      화살표가 논을 가려 못 누른다. 그러면 알려주려던 것이 되레 막는다.
+   ⭐ 통통 튀어야 눈에 든다. 멈춰 있으면 그림의 일부로 보인다. */
+/* ⚠ **덮개(z-index 8)보다 위**라야 한다. 창이 뜨면 화살표가 그 창 안의 항목을
+   가리키는데, 8 아래에 두면 창에 가려 안 보인다 — 2026-12-25에 한 번 겪었다. */
+#과녁화살{position:absolute;left:0;top:0;z-index:10;
+  display:none;pointer-events:none;transform:translate(-50%,-100%)}
+#과녁화살.뜸{display:block}
+#과녁화살 .살{display:block;font-size:30px;line-height:1;
+  color:#ffd84a;text-shadow:0 0 3px #7a4a00, 0 3px 5px rgba(0,0,0,.5);
+  animation:화살통통 .95s ease-in-out infinite}
+@keyframes 화살통통{
+  0%,100%{transform:translateY(0)}
+  50%    {transform:translateY(-11px)}
+}
+
+/* ── 🛒 토지·농지를 사는 동안 뜨는 띠 (2026-12-25) ──────── */
+/* ⚠ 오른쪽은 **확대·축소 단추를 비켜서** 끝낸다 — 10px 로 두었더니
+   「끝내기」가 ＋ － 단추에 가려 절반만 보였다 (2026-12-25에 겪음) */
+#사기띠{position:absolute;left:10px;right:66px;bottom:76px;z-index:6;
+  display:none;align-items:center;gap:9px;
+  background:var(--판);border:2px solid var(--테);border-radius:14px;
+  box-shadow:var(--그늘);padding:7px 9px 7px 12px}
+#사기띠.뜸{display:flex}
+#사기띠 .사기띠글{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;
+  color:var(--판글);line-height:1.35}
+#사기띠 #사기띠끝{flex:0 0 auto;font-family:inherit;font-size:12px;font-weight:900;
+  color:#fff;background:linear-gradient(#7fd24f,#3f9c22);
+  border:2px solid #fff;border-radius:99px;padding:5px 13px;cursor:pointer;
+  box-shadow:0 2px 4px rgba(0,0,0,.3)}
+#사기띠 #사기띠끝:active{transform:translateY(2px)}
+
+/* 건설 창 맨 위 — 토지와 농지. 고른 것은 테가 밝아진다 */
+.땅줄{display:flex;align-items:center;gap:10px;
+  background:var(--판);border:2px solid var(--테);border-radius:16px;
+  box-shadow:var(--그늘);padding:9px 10px;margin-bottom:9px;cursor:pointer}
+.땅줄:active{transform:translateY(2px)}
+.땅줄.고름{border-color:#e8b41e;background:rgba(236,180,30,.16)}
+.땅줄 img{flex:0 0 auto;width:52px;height:52px;object-fit:contain;display:block}
+.땅줄 .땅속{flex:1 1 auto;min-width:0}
+.땅줄 .땅이름{font-size:14px;font-weight:900;color:var(--판글)}
+.땅줄 .땅풀이{font-size:11.5px;font-weight:700;color:var(--판글);opacity:.72;line-height:1.35}
+.땅줄 .땅값{font-size:12px;font-weight:800;color:var(--판글);margin-top:2px}
+.땅줄 .땅값.모자람{color:#c0392b}
+.땅줄 .땅단추{flex:0 0 auto;font-family:inherit;font-size:12px;font-weight:900;
+  color:#fff;background:linear-gradient(#7fd24f,#3f9c22);
+  border:2px solid #fff;border-radius:99px;padding:6px 13px;cursor:pointer;
+  box-shadow:0 2px 4px rgba(0,0,0,.3)}
+
+/* ═════════════ 📱 가로로 눕혔을 때 ═════════════
+   ⚠⚠ 2026-12-25에 대장님이 가로 화면을 **「눕히면 따라가고 창 모양에 맞추기」**
+      로 정하셨다 (ㄱ + ㄷ).
+   ⭐ 화면 판을 억지로 돌리지 않는다 — **낮아진 화면에 맞춰 띠를 얇게** 줄이고,
+      마을이 쓸 높이를 넓혀 준다. 글씨와 단추는 똑바로 선 채다.
+   ⚠ 가늠은 `orientation` 이 아니라 **높이**로 한다. 컴퓨터에서 창을 가로로
+      넓혔을 때도 똑같이 받아야 하는데, 그때 `orientation` 은 안 바뀐다.
+      620px 보다 낮으면 「눕혔다」고 본다 — 흔한 휴대폰을 눕히면 400px 안팎이다. */
+@media (max-height: 620px){
+  #위{padding:5px 9px;gap:7px}
+  #아래{padding:0 8px 6px;gap:6px}
+  .아래단추{width:52px;padding:4px 2px 3px;border-radius:13px}
+  .아래단추 .단추글{font-size:9.5px}
+  #도움말단추 .물음표, #설정단추 .톱니, .아래단추 img{width:24px;height:21px}
+  #도움말단추 .물음표{font-size:18px}
+  #알림칸{top:64px;font-size:12px}
+  #퀘스트띠{top:40px}
+  #보기단추{bottom:70px;gap:5px}
+  #보기단추 button{width:36px;height:36px;font-size:16px}
+  #사기띠{bottom:64px;right:50px;padding:5px 8px 5px 10px}
+  #사기띠 .사기띠글{font-size:11.5px}
+  #지도{height:150px}
+  /* ⭐ 가로에서는 지도를 옆으로 길게 — 마을이 가로로 긴 모양이라 그 편이 잘 담긴다 */
+  #지도판{width:min(70vw,420px)}
+}
+
+/* ═════════════ 🔍 확대·축소 단추와 🗺 지도 (2026-12-25) ═════════════ */
+#보기단추{position:absolute;right:12px;bottom:92px;z-index:6;
+  display:flex;flex-direction:column;gap:7px}
+#보기단추 button{width:42px;height:42px;border-radius:50%;border:2px solid #c9a86a;
+  background:rgba(255,250,236,.92);color:#5a431a;font-size:19px;font-weight:900;
+  cursor:pointer;box-shadow:0 3px 7px rgba(0,0,0,.22);line-height:1;
+  display:flex;align-items:center;justify-content:center;padding:0}
+#보기단추 button:active{transform:scale(.92)}
+#지도단추{font-size:21px}
+
+#지도판{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);
+  z-index:40;width:min(86vw,330px);background:#fff8e8;border:3px solid #c9a86a;
+  border-radius:18px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.33);
+  opacity:0;pointer-events:none;transition:opacity .16s,transform .16s}
+#지도판.열림{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.지도머리{font-size:12.5px;font-weight:900;color:#6b4e1e;margin-bottom:8px;text-align:center}
+#지도{display:block;width:100%;height:210px;border-radius:12px;
+  border:2px solid #d9c49a;cursor:pointer;background:#7fb352}
+#지도닫기{margin-top:10px;width:100%;padding:9px;border-radius:11px;border:none;
+  background:#d8a93a;color:#fff;font-size:13px;font-weight:900;cursor:pointer}
+
+/* 🧱 자재 사기 — 건설 화면 맨 위 (2026-12-25) */
+#자재사기{background:#fff8e8;border:2px solid #e2d2ad;border-radius:14px;
+  padding:11px 12px;margin-bottom:12px}
+.자재머리{font-size:13px;font-weight:900;color:#6b4e1e;margin-bottom:9px}
+.자재들{display:flex;gap:8px}
+.자재항목{flex:1;text-align:center;background:#fffdf6;border:1px solid #e8dcc0;
+  border-radius:11px;padding:8px 4px}
+.자재아이{font-size:21px;line-height:1}
+.자재이름{font-size:11px;font-weight:800;color:#6b4e1e;margin-top:3px}
+.자재셈{font-size:13px;font-weight:900;color:#2f7d32;margin:2px 0 6px}
+.btn.작은{font-size:11px;padding:4px 7px;width:100%}
+.자재밑{font-size:11px;color:#8a7a5c;margin-top:8px;line-height:1.5}
+/* ⊕ 칸 팻말 — 산 토지 안의 **안 산 칸**마다 선다 (2026-12-25).
+   ⚠ 토지 팻말보다 **작게** 둔다. 서른여섯 칸에 다 설 수 있어 크면 화면이 막힌다.
+   ⚠ 못 사는 칸도 **숨기지 않는다** — 흐리게 두어 「여기도 살 수 있는 자리」임을 보인다. */
+.칸팻말{position:absolute;transform:translate(-50%,-50%);
+  width:38px;height:26px;display:flex;align-items:center;justify-content:center;
+  border:2px dashed rgba(255,255,255,.72);border-radius:9px;cursor:pointer;
+  background:rgba(60,88,38,.42);padding:0;font-family:inherit;
+  box-shadow:0 2px 6px rgba(20,34,12,.3)}
+.칸팻말:active{transform:translate(-50%,-50%) translateY(2px)}
+.칸팻말.못삼{opacity:.42;border-style:dotted}
+.칸더{font-size:17px;font-weight:900;line-height:1;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.5)}
+/* ⭐ 칸을 꾹 눌러 집었을 때 (2026-12-25) — 집은 칸은 들린 듯 보이고,
+   놓을 수 있는 빈 자리는 노랗게 빛난다 */
+/* ⚠⚠ **집은 칸은 건물만큼 떠오른다** (2026-12-25). 대장님이 **「농지도 클릭하고
+   있으면 건물처럼 위로 올라가게 해서 이동이 가능하게 보이자」** 하셨다.
+   앞서는 `-56%` 로 **네 픽셀**만 들려 집힌 것이 눈에 안 띄었다 — 건물과 같은
+   결로 **열네 픽셀** 띄우고 그림자를 깊게 깐다 (건물은 `-10px` + `scale(1.04)`).
+   ⚠ 한때는 `animation:none` 이 있어야 했다 — 다 자란 칸의 `둥실` 이 `transform` 을
+      덮어써서 집어도 도로 내려앉았다. **`둥실` 을 아주 걷어냈으므로 이제는 필요 없다.** */
+/* ⚠⚠ **건물과 똑같이 떠오른다** (2026-12-25). 대장님이 **「왜 논을 누르고 있는데
+   건물처럼 위로 떠오르지 않고... 왜 이렇게 통일성이 없니?」** 하셨다.
+   ⚠ `.칸` 의 바탕 변형은 `translate(-50%,-50%)` 다 — **그것을 지우면 자리가 틀어진다.**
+      건물(`translate(-50%,-100%)`)과 기준점이 다를 뿐, 올리고 키우는 값은 같게 맞춘다. */
+.칸.집힘{z-index:30;
+  transform:translate(-50%,-50%) translateY(-10px) scale(1.04);
+  filter:brightness(1.12) drop-shadow(0 16px 13px rgba(20,34,12,.55))}
+.칸팻말.놓을곳{border-color:#ffe88a;border-style:solid;
+  background:rgba(236,180,30,.6);opacity:1;
+  animation:놓을곳숨 1.1s ease-in-out infinite}
+@keyframes 놓을곳숨{
+  0%,100%{transform:translate(-50%,-50%) scale(1)}
+  50%    {transform:translate(-50%,-50%) scale(1.14)}
+}
+
+/* ── 👐 거들기 ────────────────────────────────────── */
+/* 돌아가는 공장 줄은 통째로 누를 수 있다 */
+.연구줄 .거들기글{margin-top:6px;font-size:11px;font-weight:800;
+  opacity:.6;text-align:center}
+/* 특별주문은 보통 주문보다 찾는 것이 많아 한 칸을 더 넓게 쓴다 */
+.주문.특별{flex:1.35 1 0}
+/* 짓는 자리 */
+.못함{font-size:11.5px;font-weight:800;color:#c92f22}
+
+/* ── 떠오르는 창 둘이 함께 쓰는 꾸밈 ──────────────── */
+#덮개,#씨앗덮개,#창고덮개,#도움말덮개,#설정덮개,#연구덮개,#구역덮개,#건설덮개,#퀘스트덮개,#기차덮개{position:absolute;inset:0;z-index:8;display:none;
+  align-items:center;justify-content:center;padding:16px;
+  background:rgba(14,26,8,.55)}
+#덮개.열림,#씨앗덮개.열림,#창고덮개.열림,#도움말덮개.열림,#설정덮개.열림,#연구덮개.열림,#구역덮개.열림,#건설덮개.열림,#퀘스트덮개.열림,#기차덮개.열림{display:flex}
+#주문판,#씨앗판,#창고판,#도움말판,#설정판,#연구판,#구역판,#건설판,#퀘스트판,#기차판{position:relative;width:100%;max-width:410px;
+  background:var(--판);border:3px solid var(--테);border-radius:22px;
+  box-shadow:0 6px 0 rgba(120,86,32,.4), 0 12px 28px rgba(14,26,8,.5);
+  padding:11px 11px 13px}
+#주문머리,.판머리{font-size:14px;font-weight:900;opacity:.75;
+  margin-bottom:9px;padding-left:4px}
+#닫기,#기차닫기,.닫기단추{position:absolute;right:9px;top:8px;width:30px;height:30px;border:0;
+  border-radius:50%;cursor:pointer;font-family:inherit;font-size:14px;font-weight:900;
+  color:#7a5a24;background:#efdcb4;box-shadow:0 2px 0 #cbb085}
+#닫기:active,#기차닫기:active,.닫기단추:active{transform:translateY(2px);box-shadow:none}
+
+/* ── 씨앗 고르는 창 — 열린 작물이 둘 이상일 때만 뜬다 ── */
+/* ⭐ **할 일이 잠근 항목** (2026-12-25) — 「논을 누르세요」 걸음에서는 고를 수 없다 */
+.씨앗.잠김{opacity:.42;cursor:default;filter:grayscale(.6)}
+.씨앗막힘{grid-column:1/-1;background:rgba(236,180,30,.18);
+  border:2px solid rgba(236,180,30,.55);border-radius:12px;
+  padding:8px 10px;font-size:12px;font-weight:700;color:var(--판글);line-height:1.4}
+.씨앗막힘 b{color:#8a5a00;font-weight:900}
+#씨앗칸{display:flex;gap:9px;flex-wrap:wrap}
+.씨앗{flex:1 1 0;min-width:118px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:#f7e7c4;border:2px solid #dcbd84;border-radius:16px;padding:9px 7px 10px}
+.씨앗:active{transform:translateY(2px)}
+.씨앗 img{width:46px;height:46px;display:block}
+.씨앗 .씨앗이름{font-size:14px;font-weight:900}
+.씨앗 .씨앗값{font-size:11px;font-weight:800;opacity:.7}
+.씨앗 .씨앗창고{font-size:11px;font-weight:800;color:#4b8a28}
+/* 돈이 모자라면 흐리게 */
+.씨앗.못삼{opacity:.45}
+
+/* ── 심는 모습 — 흙이 톡 일고 싹이 쏙 올라온다 ─────
+   ⚠ 아직 **그림이 없어 코드로 흉내만 낸다.** 파종·수확 그림을 받으면 갈아끼운다. */
+/* ⭐ 2026-12-22에 `파종` 그림을 받아 넣었다. 전에는 CSS 로 흙 점 여섯을 튀겼다 */
+.파종{position:absolute;pointer-events:none;z-index:18;
+  width:0;height:0}
+.파종 img{position:absolute;left:50%;top:50%;width:62px;height:62px;display:block;
+  transform-origin:50% 85%;
+  filter:drop-shadow(0 3px 4px rgba(20,34,10,.4));
+  animation:파종뜸 .7s ease-out forwards}
+@keyframes 파종뜸{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}
+  22%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+  45%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.06)}}
+/* ⭐ **심는 그 순간에만 톡 튀어나온다** (2026-12-25). 대장님이 **「변화할때만 움직이는
+   효과가 있으면 된다」** 하셨다. 0.45초 한 번 돌고 멎는다 — 늘 흔들리는 `둥실` 과 다르다.
+   ⚠ `translate(-50%,-50%)` 를 **각 토막마다 함께 적는다** — 빼면 벼가 자리를 벗어난다. */
+/* ⚠⚠⚠ **애니메이션이 도는 동안에는 keyframes 의 `transform` 이 이긴다.** 자리잡기를
+   똑같이 적어 두지 않으면 그 0.45초 사이에 **벼가 딴 자리에 있다가 끝나면서 튄다.**
+   2026-12-25에 자리 기준을 바꾸고 여기를 안 고쳤더니 대장님이 **「심을때는 하단에
+   심어지고 모션이 사라지면서 위로 올라가네」** 하고 짚어 주셨다.
+   ⭐ **`.칸 .풀` 의 `transform` 을 고치면 여기도 반드시 똑같이 고친다 — 둘은 한 쌍이다.** */
+@keyframes 싹틈{
+  0%{transform:translate(-50%, calc(-100% + var(--작물내림))) scaleX(var(--뒤집, 1)) scale(.1)}
+  60%{transform:translate(-50%, calc(-100% + var(--작물내림))) scaleX(var(--뒤집, 1)) scale(1.18)}
+  100%{transform:translate(-50%, calc(-100% + var(--작물내림))) scaleX(var(--뒤집, 1)) scale(1)}}
+.칸 .풀.싹틈{animation:싹틈 .45s ease-out}
+
+/* ── 거두는 모습 — 톡 떠올랐다 사라진다 ──────────── */
+.거둠{position:absolute;pointer-events:none;z-index:20;
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  animation:거둠뜸 .85s ease-out forwards}
+.거둠 img{width:48px;height:48px;display:block;
+  filter:drop-shadow(0 3px 4px rgba(20,34,10,.45))}
+.거둠 b{font-size:15px;font-weight:900;color:#fff;
+  text-shadow:0 1px 0 #2e4a16, 0 2px 4px rgba(0,0,0,.55)}
+@keyframes 거둠뜸{
+  0%  {opacity:0;transform:translate(-50%,-45%) scale(.55)}
+  22% {opacity:1;transform:translate(-50%,-85%) scale(1.12)}
+  100%{opacity:0;transform:translate(-50%,-165%) scale(.95)}}
+
+/* ⭐ 주문은 **나란히 선 작은 항목**이다. 한 항목 안에서
+   손님 → 무엇을 몇 개 → 삯 → 단추로 위에서 아래로 쌓는다. */
+#주문칸{display:flex;gap:9px;align-items:stretch}
+.주문{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:#f7e7c4;border:2px solid #dcbd84;border-radius:16px;padding:8px 7px 9px}
+
+/* 누가 시켰는지 */
+.주문 .손님{display:flex;flex-direction:column;align-items:center;gap:2px}
+.주문 .얼굴{width:40px;height:40px;border-radius:50%;
+  background:#fff6e2;border:2px solid var(--테);box-shadow:0 2px 0 rgba(120,86,32,.3);
+  display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1}
+.주문 .손님이름{font-size:12px;font-weight:900;color:var(--판글)}
+
+.주문 .것들{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;
+  align-items:center;width:100%;padding:5px 0;
+  border-top:2px dashed #ddc49a;border-bottom:2px dashed #ddc49a}
+.주문 .것{display:flex;flex-direction:column;align-items:center;gap:1px;
+  font-size:13px;font-weight:900}
+.주문 .것 img{width:32px;height:32px;display:block}
+/* ⭐ 창고에 넉넉하면 **파랑**, 모자라면 **빨강** (2026-12-22에 그렇게 정하셨다) */
+.주문 .것.넉넉{color:#1668b4}
+.주문 .것.모자람{color:#c92f22}
+
+.주문 .삯{display:flex;align-items:center;justify-content:center;gap:9px;
+  font-size:12px;font-weight:900}
+.주문 .삯 .돈값{color:#9a6a00;display:flex;align-items:center;gap:3px}
+.주문 .삯 .경험값{color:#4b8a28}
+.미니동전{width:16px;height:16px;border-radius:50%;display:inline-block;
+  background:radial-gradient(circle at 34% 28%, #ffeb95, var(--금) 56%, #c07f05);
+  border:1.5px solid #8a5e00}
+.주문 .btn{width:100%;padding:8px 6px;font-size:13px}
+
+.btn{border:0;border-radius:13px;padding:9px 15px;font-size:14px;font-weight:800;
+  font-family:inherit;color:#2e4a16;cursor:pointer;
+  background:linear-gradient(#9ddc6b,#6fc24a);
+  box-shadow:0 3px 0 #4b8a28, 0 5px 9px rgba(24,40,12,.3)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #4b8a28}
+.btn[disabled]{background:#ddd0b4;color:#9c8e76;box-shadow:0 3px 0 #bfae8c;
+  cursor:default;transform:none}
+
+/* ── 알림 ────────────────────────────────────────── */
+/* ═════════ 🎯 퀘스트 띠 ═════════
+   ⚠⚠ **한 번에 하나만 뜬다** (2026-12-25에 대장님이 고르셨다).
+   ⭐ 위 막대 바로 밑에 붙어 늘 보인다. 다 하면 **노랗게 바뀌고 흔들려** 눈에 띈다.
+   ⚠ 알림칸이 top:62px 이므로 띠는 그보다 위(top:54px)에 두고, 알림은 띠 아래로 내렸다. */
+/* ⚠⚠ **두 줄이다** (2026-12-25). 대장님이 **「퀘스트는 게임방법을 알려주는것이지」**
+   하셔서, 윗줄에 **무엇을** · 아랫줄에 **어떻게** 를 적는다.
+   ⚠ 그래서 알약(`border-radius:99px`)이 아니라 **둥근 네모**다 — 두 줄이 들어가야 한다.
+   ⚠ `white-space:nowrap` 을 아랫줄에 걸지 않는다. 하는 법은 길어서 줄이 바뀌어야 한다. */
+/* ═══ 🎯 할 일 띠 (2026-12-25에 다시 꾸몄다) ═══
+   대장님이 **「퀘스트 모습을 지금보다 깔끔하게 퀘스트 답게 보이게 하자」** 하셨다.
+   찾아보니(`기획.md` 의 「📚 찾아본 것」) 농장게임의 할 일은 거의 같은 꼴이다 —
+   **왼쪽에 목표 그림 · 가운데에 제목과 하는 법 · 아래에 얼마나 했는지 막대.**
+   ⭐ 그래서 넷을 세운다: 그림틀 · 제목+셈 · 하는 법 · 참 막대. */
+#퀘스트띠{position:absolute;left:12px;right:12px;top:52px;z-index:5;
+  display:flex;align-items:center;gap:10px;
+  background:linear-gradient(rgba(38,54,26,.93), rgba(26,38,18,.93));
+  border:2px solid rgba(255,255,255,.22);
+  border-radius:15px;padding:7px 9px 7px 7px;cursor:pointer;
+  box-shadow:0 3px 0 rgba(16,28,10,.45), 0 6px 14px rgba(16,28,10,.35);
+  font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);
+  font-family:inherit;text-align:left}
+#퀘스트띠:active{transform:translateY(1px);
+  box-shadow:0 2px 0 rgba(16,28,10,.45), 0 4px 10px rgba(16,28,10,.35)}
+
+/* 왼쪽 그림틀 — 그림이든 이모지든 같은 네모 안에 선다 */
+#퀘스트과녁{flex:0 0 auto;width:40px;height:40px;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.17);border-radius:11px}
+#퀘스트그림{width:32px;height:32px;object-fit:contain;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+#퀘스트쪽{font-size:19px;line-height:1}
+
+#퀘스트속{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+#퀘스트윗줄{display:flex;align-items:baseline;gap:8px;min-width:0}
+#퀘스트글{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* ⚠ 셈은 **제목 옆**이다 — 막대 위에 숫자를 얹으면 둘 다 안 읽힌다 */
+#퀘스트몫{flex:0 0 auto;font-size:11.5px;font-weight:900;opacity:.9;
+  color:#ffe88a;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ⚠ **두 줄까지만.** 글이 길어도 띠가 자라면 안 된다 — 넘치는 것은 띠를 눌러 읽는다 */
+#퀘스트법{font-size:11.5px;font-weight:700;opacity:.88;line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#퀘스트법:empty{display:none}
+#퀘스트법 b{color:#ffe88a;font-weight:900}
+
+/* ⭐ 얼마나 했는지 막대 — 숫자만으로는 「얼마나 남았나」가 안 보인다 */
+#퀘스트참틀{height:5px;border-radius:99px;background:rgba(0,0,0,.42);
+  overflow:hidden;margin-top:1px}
+#퀘스트참{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#9ee86a,#5fb636);transition:width .3s ease-out}
+
+/* 오른쪽 꺾쇠 — **눌러서 더 볼 수 있다**는 표시 */
+#퀘스트더{flex:0 0 auto;font-size:19px;font-weight:900;opacity:.45;
+  line-height:1;padding-right:2px}
+
+/* 다 했을 때 — 띠가 금빛으로 바뀌어 **누르라고** 말한다 */
+#퀘스트띠.됐다{background:linear-gradient(#ffd96a,#f0b31e);
+  border-color:#fff3c4;color:#4a3000;text-shadow:none;
+  box-shadow:0 3px 0 #b07f08, 0 6px 14px rgba(176,127,8,.45);
+  animation:띠두근 1.1s ease-in-out infinite}
+#퀘스트띠.됐다 #퀘스트과녁{background:rgba(255,255,255,.4);border-color:rgba(255,255,255,.65)}
+#퀘스트띠.됐다 #퀘스트참{background:linear-gradient(90deg,#8a5e00,#5e3f00)}
+#퀘스트띠.됐다 #퀘스트더{opacity:.6}
+@keyframes 띠두근{ 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.1)} }
+
+/* 다 마쳤을 때 — 조용히 */
+#퀘스트띠.끝{opacity:.7}
+
+/* 할 일 창 안의 「하는 법」 — 노란 띠로 눈에 먼저 들어오게 */
+.퀘법{background:rgba(236,180,30,.18);border:2px solid rgba(236,180,30,.5);
+  border-radius:12px;padding:7px 10px;margin:6px 0 4px;
+  font-size:12.5px;font-weight:800;color:var(--판글);line-height:1.4}
+.퀘법 b{color:#9a6500}
+#퀘스트과녁{flex:none;font-size:15px}
+/* 다 했을 때 — 노랗게 바뀌고 한 번씩 흔들린다 */
+#퀘스트띠.됐다{background:rgba(236,180,30,.95);border-color:#fff8dc;color:#3a2c00;
+  text-shadow:none;animation:퀘흔들 1.6s ease-in-out infinite}
+#퀘스트띠.됐다 #퀘스트몫{opacity:1;font-weight:900}
+#퀘스트띠.됐다 #퀘스트법 b{color:#7a4a00}
+@keyframes 퀘흔들{
+  0%,70%,100%{transform:rotate(0)}
+  78%{transform:rotate(-1.6deg)}
+  86%{transform:rotate(1.6deg)}
+  94%{transform:rotate(-.8deg)}
+}
+/* 다 끝냈을 때 */
+#퀘스트띠.끝{opacity:.72}
+
+/* 자세히 보는 창 */
+#퀘스트칸{padding:4px 2px}
+.퀘풀이{font-size:13px;line-height:1.75;color:var(--글);margin-bottom:11px}
+.퀘막대{height:13px;border-radius:99px;background:#e6ecdf;overflow:hidden;margin-bottom:7px}
+.퀘막대 i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(180deg,#9ad24f,#6fae2e);transition:width .3s}
+.퀘몫글{font-size:13px;font-weight:800;color:var(--글);margin-bottom:12px}
+.퀘상{background:#f1f6ec;border:1px solid #d6e3c8;border-radius:10px;
+  padding:9px 12px;font-size:13px;line-height:1.8;margin-bottom:12px}
+.퀘상 b{color:#2f6f3f}
+.퀘차례{font-size:12px;color:#7b8a6e;font-weight:700;margin-bottom:8px}
+
+#알림칸{position:absolute;left:0;right:0;top:94px;z-index:9;
+  display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.알림{background:var(--판);border:2px solid var(--테);border-radius:18px;
+  box-shadow:var(--그늘);padding:8px 16px;font-size:13px;font-weight:800;
+  max-width:84%;text-align:center;line-height:1.5;
+  animation:뜸 2.5s ease forwards}
+/* 설명처럼 긴 글은 좀 더 오래 띄운다 */
+.알림.긴글{animation-duration:5.5s}
+@keyframes 뜸{0%{opacity:0;transform:translateY(-10px) scale(.9)}
+  12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>

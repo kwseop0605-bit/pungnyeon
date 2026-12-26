@@ -1,0 +1,192 @@
+<div id="틀">
+
+  <!-- 풀밭과 농지. 틀을 꽉 채우고, 아래 UI 들이 그 위에 뜬다 -->
+  <div id="농지판">
+    <div id="농지속">
+      <canvas id="바닥"></canvas>
+    </div>
+  </div>
+
+  <div id="위">
+    <div class="재물" id="돈칸">
+      <!-- ⭐ 2026-12-25에 대장님이 **「다 돈주머니로 하자고」** 하셔서 금빛 ₩ 동전을 돈주머니로 바꿨다 -->
+      <div class="동전">💰</div>
+      <div class="재물글" id="돈">0푼</div>
+    </div>
+    <div class="재물" id="단계칸">
+      <div class="다이아틀">
+        <div class="다이아"></div><div class="다이아속"></div>
+        <div id="단계뱃지">1</div>
+      </div>
+      <div id="경험틀">
+        <div id="경험막대"></div>
+        <div id="단계글">0 / 10</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⚠⚠ 🎯 퀘스트 띠 — **한 번에 하나만 뜬다** (2026-12-25).
+       아래 단추가 이미 다섯이라 여섯째를 만들지 않고, 늘 보이는 띠로 두었다.
+       누르면 자세히 보는 창이 열린다. -->
+  <button id="퀘스트띠" type="button">
+    <!-- ⭐ 왼쪽에 **목표 그림** — 무엇에 대한 할 일인지 글보다 먼저 보인다 (2026-12-25) -->
+    <span id="퀘스트과녁"><img id="퀘스트그림" alt=""><span id="퀘스트쪽">🎯</span></span>
+    <!-- ⭐ 세 줄이다 — 무엇을 · 어떻게 · 얼마나 (2026-12-25) -->
+    <span id="퀘스트속">
+      <span id="퀘스트윗줄"><span id="퀘스트글">—</span><span id="퀘스트몫"></span></span>
+      <span id="퀘스트법"></span>
+      <span id="퀘스트참틀"><span id="퀘스트참"></span></span>
+    </span>
+    <span id="퀘스트더">›</span>
+  </button>
+
+  <!-- 🔍 확대·축소와 지도 (2026-12-25) -->
+  <!-- ⭐ 할 일이 가리키는 곳에 서는 화살표 (2026-12-25) — 대장님이
+       「논을 클릭하라고 하고 논에 화살표를 보여주면 되는거야」 하셨다.
+       `틀` 안에 떠서 마을이든 아래 단추든 어디나 가리킨다. -->
+  <div id="과녁화살" aria-hidden="true"><span class="살">▼</span></div>
+
+  <!-- ⭐ 토지·농지를 사는 동안만 뜨는 띠 (2026-12-25) — 끝내는 단추가 여기 있다 -->
+  <div id="사기띠">
+    <span class="사기띠글"></span>
+    <button id="사기띠끝" type="button">끝내기</button>
+  </div>
+  <div id="보기단추">
+    <button id="지도단추" type="button" title="지도">🗺</button>
+    <button id="키우기" type="button" title="크게">＋</button>
+    <button id="줄이기" type="button" title="작게">－</button>
+  </div>
+  <div id="지도판">
+    <div class="지도머리">지도 — 눌러서 그리로 갑니다</div>
+    <canvas id="지도"></canvas>
+    <button id="지도닫기" type="button">닫기</button>
+  </div>
+  <div id="알림칸"></div>
+
+  <div id="아래">
+    <button id="도움말단추" class="아래단추" type="button">
+      <div class="물음표">?</div>
+      <div class="단추글">도움말</div>
+    </button>
+    <button id="설정단추" class="아래단추" type="button">
+      <div class="톱니"></div>
+      <div class="단추글">설정</div>
+    </button>
+    <button id="건설단추" class="아래단추" type="button">
+      <div class="망치">🔨</div>
+      <div class="단추글">건설</div>
+    </button>
+    <div class="아래틈"></div>
+    <button id="창고단추" class="아래단추" type="button">
+      <img class="단추그림" id="창고단추그림" alt="">
+      <div class="단추글">창고</div>
+    </button>
+    <button id="주문단추" class="아래단추" type="button">
+      <img class="단추그림" id="주문단추그림" alt="">
+      <div class="단추글">주문</div>
+      <div id="주문셈"></div>
+    </button>
+  </div>
+
+  <!-- 연구소 — 아직 안 지었으면 짓는 자리, 지었으면 연구 목록 -->
+  <div id="연구덮개">
+    <div id="연구판">
+      <div class="판머리" id="연구머리">연구소</div>
+      <button class="닫기단추" id="연구닫기" type="button">✕</button>
+      <div id="연구칸"></div>
+    </div>
+  </div>
+
+  <!-- 도움말 — 하는 법과 함께 벼농사·쌀 이야기를 담는다 -->
+  <div id="도움말덮개">
+    <div id="도움말판">
+      <div class="판머리">도움말</div>
+      <button class="닫기단추" id="도움말닫기" type="button">✕</button>
+      <!-- 🔍 찾는 칸 — 낱말을 넣으면 그 낱말이 든 항목만 펼쳐서 보여준다 -->
+      <div id="도움말찾기줄">
+        <span id="도움말돋보기">🔍</span>
+        <input id="도움말찾기" type="search" autocomplete="off"
+               placeholder="찾을 낱말을 넣으세요 — 보기) 떡, 백미, 주문">
+        <button id="도움말지우기" type="button" title="찾는 낱말 지우기">✕</button>
+      </div>
+      <div id="도움말칸"></div>
+    </div>
+  </div>
+
+  <!-- 설정 -->
+  <div id="설정덮개">
+    <div id="설정판">
+      <div class="판머리">설정</div>
+      <button class="닫기단추" id="설정닫기" type="button">✕</button>
+      <div id="설정칸"></div>
+    </div>
+  </div>
+
+  <!-- 창고에 든 것. 마을의 창고 건물을 눌러도, 아래 창고 단추를 눌러도 뜬다 -->
+  <div id="창고덮개">
+    <div id="창고판">
+      <div class="판머리">창고</div>
+      <button class="닫기단추" id="창고닫기" type="button">✕</button>
+      <div id="창고칸"></div>
+      <div id="창고꼬리">창고에서 팔면 값이 싸고 경험이 안 붙습니다. 주문으로 보내면 돈도 더 받고 경험도 받습니다.</div>
+    </div>
+  </div>
+
+  <!-- 🔨 건설 — 지을 수 있는 시설을 고른다 -->
+  <!-- 🎯 퀘스트 자세히 -->
+  <div id="퀘스트덮개">
+    <div id="퀘스트판">
+      <div class="판머리">🎯 할 일</div>
+      <button class="닫기단추" id="퀘스트닫기" type="button">✕</button>
+      <div id="퀘스트칸"></div>
+    </div>
+  </div>
+
+  <div id="건설덮개">
+    <div id="건설판">
+      <div class="판머리">건설</div>
+      <button class="닫기단추" id="건설닫기" type="button">✕</button>
+      <div id="건설칸"></div>
+    </div>
+  </div>
+
+  <!-- ⊕ 구역을 사는 창 -->
+  <div id="구역덮개">
+    <div id="구역판">
+      <div class="판머리">토지 구매</div>
+      <button class="닫기단추" id="구역닫기" type="button">✕</button>
+      <div id="구역칸"></div>
+    </div>
+  </div>
+
+  <!-- 무엇을 심을지 고르는 창. 열린 작물이 둘 이상일 때만 뜬다 -->
+  <div id="씨앗덮개">
+    <div id="씨앗판">
+      <div class="판머리">무엇을 심을까요</div>
+      <button class="닫기단추" id="씨앗닫기" type="button">✕</button>
+      <div id="씨앗칸"></div>
+    </div>
+  </div>
+
+  <!-- 주문판은 평소에 숨어 있다가 「주문」 단추를 누르면 뜬다 -->
+  <div id="덮개">
+    <div id="주문판">
+      <div id="주문머리">주문</div>
+      <button id="닫기" type="button">✕</button>
+      <div id="주문칸"></div>
+      <!-- 다음 특별주문까지 몇 건 남았는지. 특별주문이 떠 있으면 비워둔다 -->
+      <div id="특별알림"></div>
+    </div>
+  </div>
+
+  <!-- 🚂 기차판 — 기차역을 누르면 뜬다. 30단계에 「철길」을 연구해야 역이 선다 -->
+  <div id="기차덮개">
+    <div id="기차판">
+      <div id="주문머리">기차 — 무역</div>
+      <button id="기차닫기" type="button">✕</button>
+      <div id="기차칸"></div>
+      <div id="기차셈글"></div>
+    </div>
+  </div>
+
+</div>

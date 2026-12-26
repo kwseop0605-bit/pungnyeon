@@ -1,0 +1,7 @@
+# 윈도우가 만드는 것
+Thumbs.db
+desktop.ini
+
+# 파이썬이 만드는 것
+__pycache__/
+*.pyc
