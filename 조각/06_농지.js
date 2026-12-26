@@ -643,6 +643,17 @@ function 지을것들(){
     .sort(function(a, b){ return (건물열렸나(b) ? 1 : 0) - (건물열렸나(a) ? 1 : 0); });
 }
 
+/* 건물 그림의 꼴을 정하는 자리는 여기 하나다 (2026-12-26).
+   전에는 scaleX 를 세울 때와 좌우를 바꿀 때 두 자리에 따로 적었다.
+   기울임을 보태는데 한쪽만 고치면 돌리는 순간 기울임이 풀린다.
+   (CLAUDE.md 7-5 — 바꾸는 값을 누가 또 쓰는지 먼저 센다.)
+   돌리는 차례가 중요하다 — rotate 먼저, scaleX 나중이어야
+   좌우를 바꿔도 기울어진 쪽이 그대로 있다. */
+function 건물꼴(b, 방향){
+  var 기 = b.기울임 || 0;
+  return (기 ? "rotate(" + 기 + "deg) " : "") + "scaleX(" + 방향 + ")";
+}
+
 function 건물세우기(){
   건물정의.forEach(function(b){
     var 자 = 건물자리(b);
@@ -657,7 +668,7 @@ function 건물세우기(){
        넣으면 깨진 그림이 뜬다 (CLAUDE.md 7-4: 급하다고 메우지 않는다) */
     el.innerHTML = (그림[b.그림]
                       ? '<img src="' + 그림[b.그림] + '" alt="' + b.이름 + '"' +
-                        ' style="transform:scaleX(' + 자.방향 + ')">'
+                        ' style="transform:' + 건물꼴(b, 자.방향) + '">'
                       : '') +
                    /* ⚠ **고정인 건물에는 돌리개를 안 붙인다** (2026-12-26) */
                    (b.고정 ? ''
@@ -683,7 +694,7 @@ function 건물돌리기(b, el){
   var 자 = 건물자리(b);
   var 새방향 = (자.방향 === -1) ? 1 : -1;
   건물자리담기(b.id, 자.x, 자.y, 새방향);
-  el.querySelector("img").style.transform = "scaleX(" + 새방향 + ")";
+  el.querySelector("img").style.transform = 건물꼴(b, 새방향);
   저장();
 }
 

@@ -356,7 +356,10 @@ function 틱(){
   }
   /* ⭐ 퀘스트 띠는 「지금 판」을 보므로, 창고가 차거나 공장이 돌면 저절로 따라 바뀐다 */
   퀘스트띠그리기();
-  if(document.getElementById("퀘스트덮개").classList.contains("열림")) 퀘스트그리기();
+  /* ⚠ 전에는 덮개가 열렸는지 보고 불렀다. 덮개를 지우면서(2026-12-26)
+     `getElementById` 가 null 을 돌려줘 허물이 난다. 이제 `퀴스트그리기()` 가
+     스스로 접혔는지 보므로 그냥 부른다. */
+  퀘스트그리기();
   S.농지.forEach(function(칸, 번){
     if(!칸.작물) return;
     var el = document.getElementById("농지" + 번);

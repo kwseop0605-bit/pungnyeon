@@ -39,6 +39,17 @@ window.점검하기 = async function(){
       잰것.push({ 것: 이름, 됨: false, 잰값: "터짐 — " + e.message });
     }
   }
+  /* ⭐ **기다려야 재는 것**은 이걸로 재는다 (2026-12-26).
+     틱이 돌아야 알 수 있는 것(펼치기가 설마다 지워지는지)은 기다려야 한다. */
+  async function 잰다비(이름, 하기){
+    try{
+      var r = hs(await 하기());
+      잰것.push({ 것: 이름, 됨: !!r.됨, 잰값: r.값 });
+    }catch(e){
+      잰것.push({ 것: 이름, 됨: false, 잰값: "터짐 — " + e.message });
+    }
+  }
+
   /* 점검 하나는 { 됨, 값 } 을 돌려준다. true/false 만 줘도 받는다 */
   function hs(r){ return (r && typeof r === "object" && "됨" in r) ? r : { 됨: !!r, 값: "" }; }
 
@@ -304,9 +315,19 @@ window.점검하기 = async function(){
     건물누름("게시판");
     var 떴 = document.getElementById("덮개").classList.contains("열림");
     if(떴) 주문닫기();
-    return { 됨: (!돌 && 떴),
+    /* 게시판은 반시계로 10도 기울어 있다 (2026-12-26에 대장님이 시키셨다).
+       그림을 세우는 자리와 좌우를 바꾸는 자리가 따로라 한쪽만 고치면 풀린다 —
+       그래서 실제로 걸린 꼴을 재어 본다. */
+    var 그 = 게 && 게.querySelector("img");
+    var 꼴 = 그 ? (그.style.transform || "") : "";
+    var 돈다 = /rotate\(\s*-10deg\s*\)/.test(꼴);
+    var 기준 = 그 ? getComputedStyle(그).transformOrigin : "";
+    var 바닥 = /100%|110px/.test(기준);
+    return { 됨: (!돌 && 떴 && 돈다 && 바닥),
              값: "섰다 · 돌리개 " + (돌 ? "⚠있음" : "없음") +
-                 " · 눌러서 " + (떴 ? "열림" : "⚠안 열림") };
+                 " · 눌러서 " + (떴 ? "열림" : "⚠안 열림") +
+                 " · 기울임 " + (돈다 ? "-10도" : "⚠" + (꼴 || "없음")) +
+                 " · 기준점 " + (바닥 ? "바닥" : "⚠" + 기준) };
   });
 
   /* ══════════════════════════════════════════════════════════
@@ -623,7 +644,50 @@ window.점검하기 = async function(){
     return { 됨:true, 값:잰것.join(" · ") };
   });
 
-  /* 28. 허물이 하나도 안 났다 */
+  /* 29. 할 일 띠를 누르면 펼쳐지고, 틱이 돌아도 펼쳐져 있다
+     ⚠⚠⚠ 2026-12-26에 띠를 누르면 펼쳐지게 만들면서
+       `퀴스트띠그리기()` 가 **`className` 을 통째로 덮어쓰는 것을 못 봤다.**
+       틱이 1초마다 그 줄을 불러 **펼치자마자 다시 접혀졌다.**
+     ⭐ 그래서 누르고 **틱 한 번을 기다려** 아직 펼쳐져 있는지 재어본다. */
+  await 잰다비("할 일 띠를 누르면 펼쳐져 있다", async function(){
+    var 띠 = document.querySelector("#\uD018\uC2A4\uD2B8\uB760");
+    var 윗 = document.querySelector("#\uD018\uC2A4\uD2B8\uC717");
+    if(!띠 || !윗) return { 됨:false, 값:"할 일 띠가 없다" };
+    var 처음펼침 = 띠.classList.contains("\uD3BC\uCE68");
+    if(처음펼침) 윗.click();                       /* 접어 두고 시작한다 */
+    await new Promise(function(r){ setTimeout(r, 60); });
+    var 접힌높이 = Math.round(띠.getBoundingClientRect().height);
+    윗.click();
+    await new Promise(function(r){ setTimeout(r, 1300); });   /* 틱 한 번을 넘긴다 */
+    var 펼친높이 = Math.round(띠.getBoundingClientRect().height);
+    var 펼침 = 띠.classList.contains("\uD3BC\uCE68");
+    var 속 = document.querySelector("#\uD018\uC2A4\uD2B8\uD3BC\uCE68");
+    var 속글 = 속 ? 속.textContent.trim().length : 0;
+    윗.click();                                    /* 다시 접어 둔다 */
+    await new Promise(function(r){ setTimeout(r, 60); });
+    var 다시접힌 = Math.round(띠.getBoundingClientRect().height);
+    if(처음펼침) 윗.click();                       /* 왔던 자리로 돌려놓는다 */
+    var 잰값 = "접힘 " + 접힌높이 + "px → 펼침 " + 펼친높이 + "px → 접힘 " + 다시접힌
+             + "px · 속글 " + 속글 + "자";
+    if(!펼침) return { 됨:false, 값:"눌렀는데 「\uD3BC\uCE68」이 안 붙었다 — " + 잰값 };
+    if(펼친높이 <= 접힌높이 + 40) return { 됨:false, 값:"띠가 안 늘어났다 — " + 잰값 };
+    if(속글 < 20) return { 됨:false, 값:"펼친 속이 비었다 — " + 잰값 };
+    if(다시접힌 > 접힌높이 + 20) return { 됨:false, 값:"다시 눌렀는데 안 접혔다 — " + 잰값 };
+    return { 됨:true, 값:잰값 };
+  });
+
+  /* 30. 할 일 창(덮개)은 지웠다 — 누르면 띠가 늘어난다
+     ⚠ 2026-12-26에 덮개를 지우면서 `getElementById(「퀴스트덮개」)` 를
+       부르던 줄이 남아 허물이 났었다. 남은 자리가 없는지 재본다. */
+  잰다("할 일 창은 지웠다", function(){
+    var 덮 = document.getElementById("\uD018\uC2A4\uD2B8\uB36E\uAC1C");
+    var 칸 = document.getElementById("\uD018\uC2A4\uD2B8\uCE78");
+    if(덮 || 칸) return { 됨:false, 값:"아직 남아 있다" };
+    if(typeof 퀘스트펼치기 !== "function") return { 됨:false, 값:"펼치는 길이 없다" };
+    return { 됨:true, 값:"덮개 없음 · 펼치기 있음" };
+  });
+
+  /* 31. 허물이 하나도 안 났다 */
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
     return { 됨: ㅎ.length === 0, 값: ㅎ.length ? ㅎ.join(" · ") : "없음" };

@@ -252,7 +252,12 @@ body{display:flex;justify-content:center;align-items:stretch}
   transform:translate(-50%,-100%) translateY(-10px) scale(1.04);
   filter:drop-shadow(0 14px 11px rgba(20,34,10,.5))}
 .건물.집힘:active{transform:translate(-50%,-100%) translateY(-10px) scale(1.04)}
-.건물 img{width:100%;height:auto;display:block;pointer-events:none}
+/* 기울인 건물(게시판)이 바닥에서 뜨지 않게, 도는 기준점을 바닥 한가운데에 둔다
+   (2026-12-26). 기본값은 그림 한가운데라, 거기서 돌리면 밑동이 옆으로 밀려
+   땅에서 떠 보인다. 바닥을 못으로 박아 둔 것처럼 그 자리만 두고 돌린다.
+   기울임이 0 인 건물에는 아무 일도 없다 — 돌지 않으니 기준점도 쓰이지 않는다. */
+.건물 img{width:100%;height:auto;display:block;pointer-events:none;
+  transform-origin:50% 100%}
 
 /* ⭐ 돌리개 — 집었다 놓으면 그 건물에 붙는다. 누를 때마다 좌우가 바뀐다 (2026-12-22) */
 .돌리개{position:absolute;right:2px;bottom:2px;width:32px;height:32px;padding:0;
@@ -831,11 +836,11 @@ body{display:flex;justify-content:center;align-items:stretch}
 .못함{font-size:11.5px;font-weight:800;color:#c92f22}
 
 /* ── 떠오르는 창 둘이 함께 쓰는 꾸밈 ──────────────── */
-#덮개,#씨앗덮개,#창고덮개,#상점덮개,#도움말덮개,#설정덮개,#연구덮개,#구역덮개,#건설덮개,#퀘스트덮개,#기차덮개{position:absolute;inset:0;z-index:8;display:none;
+#덮개,#씨앗덮개,#창고덮개,#상점덮개,#도움말덮개,#설정덮개,#연구덮개,#구역덮개,#건설덮개,#기차덮개{position:absolute;inset:0;z-index:8;display:none;
   align-items:center;justify-content:center;padding:16px;
   background:rgba(14,26,8,.55)}
-#덮개.열림,#씨앗덮개.열림,#창고덮개.열림,#상점덮개.열림,#도움말덮개.열림,#설정덮개.열림,#연구덮개.열림,#구역덮개.열림,#건설덮개.열림,#퀘스트덮개.열림,#기차덮개.열림{display:flex}
-#주문판,#씨앗판,#창고판,#상점판,#도움말판,#설정판,#연구판,#구역판,#건설판,#퀘스트판,#기차판{position:relative;width:100%;max-width:410px;
+#덮개.열림,#씨앗덮개.열림,#창고덮개.열림,#상점덮개.열림,#도움말덮개.열림,#설정덮개.열림,#연구덮개.열림,#구역덮개.열림,#건설덮개.열림,#기차덮개.열림{display:flex}
+#주문판,#씨앗판,#창고판,#상점판,#도움말판,#설정판,#연구판,#구역판,#건설판,#기차판{position:relative;width:100%;max-width:410px;
   background:var(--판);border:3px solid var(--테);border-radius:22px;
   box-shadow:0 6px 0 rgba(120,86,32,.4), 0 12px 28px rgba(14,26,8,.5);
   padding:11px 11px 13px}
@@ -960,16 +965,28 @@ body{display:flex;justify-content:center;align-items:stretch}
 /* ⚠⚠ **위 띠와 겹치지 않게 내려 앉힌다** (2026-12-26). 대장님이 **「퀘스트창하고
    계속 겹치고 있다」** 하셨다. 재어 보니 위 띠의 알약 아래가 56인데 할 일 띠가 52에서
    시작해 **4픽셀 겹쳤고**, 할 일 띠가 z-index 5 라 위 띠를 덮었다. */
+/* ⭐⭐⭐ **띠는 틀이고 위줄만 단추다** (2026-12-26). 누르면 아래로 늘어난다.
+   ⚠ 띠 전체가 단추면 펼친 속에 「보상을 받습니다」 단추를 못 넣는다. */
 #퀘스트띠{position:absolute;left:12px;right:12px;top:62px;z-index:5;
-  display:flex;align-items:center;gap:10px;
+  display:flex;flex-direction:column;align-items:stretch;
   background:linear-gradient(rgba(38,54,26,.93), rgba(26,38,18,.93));
   border:2px solid rgba(255,255,255,.22);
-  border-radius:15px;padding:7px 9px 7px 7px;cursor:pointer;
+  border-radius:15px;padding:7px 9px 7px 7px;
   box-shadow:0 3px 0 rgba(16,28,10,.45), 0 6px 14px rgba(16,28,10,.35);
   font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);
   font-family:inherit;text-align:left}
-#퀘스트띠:active{transform:translateY(1px);
-  box-shadow:0 2px 0 rgba(16,28,10,.45), 0 4px 10px rgba(16,28,10,.35)}
+#퀘스트윗{display:flex;align-items:center;gap:10px;
+  background:none;border:0;padding:0;margin:0;cursor:pointer;
+  font:inherit;color:inherit;text-shadow:inherit;text-align:left;width:100%}
+#퀘스트윗:active{transform:translateY(1px)}
+
+/* ⭐ 펼친 속 — 접혀 있을 때는 아예 자리를 안 차지한다.
+   ⚠ 찾아보니 스타듀밸리 모바일에서 **펼친 띠가 화면을 넘어 아래가 잘리고
+      굴릴 수도 없는** 햨이 있었다. 그래서 높이를 막고 넘치면 굴러가게 한다. */
+#퀘스트펼침{display:none;margin-top:8px;padding-top:8px;
+  border-top:1.5px solid rgba(255,255,255,.18);
+  max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#퀘스트띠.펼침 #퀘스트펼침{display:block}
 
 /* 왼쪽 그림틀 — 그림이든 이모지든 같은 네모 안에 선다 */
 #퀘스트과녁{flex:0 0 auto;width:40px;height:40px;position:relative;
@@ -998,9 +1015,15 @@ body{display:flex;justify-content:center;align-items:stretch}
 #퀘스트참{display:block;height:100%;width:0;border-radius:99px;
   background:linear-gradient(90deg,#9ee86a,#5fb636);transition:width .3s ease-out}
 
-/* 오른쪽 꺾쇠 — **눌러서 더 볼 수 있다**는 표시 */
-#퀘스트더{flex:0 0 auto;font-size:19px;font-weight:900;opacity:.45;
-  line-height:1;padding-right:2px}
+/* ⭐ 오른쪽 꿴쇠 — **눌러서 더 볼 수 있다**는 표시.
+   ⚠ 7-4가 기구 표시는 css 로 그리라 하므로 네모 두 변을 돌려 꿴쇠를 만든다.
+   ⭐ 펼쳐지면 아래로 돌아간다 — 지금 모습을 화살표가 말해 준다. */
+#퀘스트더{flex:0 0 auto;width:20px;height:20px;position:relative;opacity:.55}
+#퀘스트더::before{content:"";position:absolute;left:5px;top:50%;
+  width:7px;height:7px;margin-top:-5px;
+  border:solid currentColor;border-width:2px 2px 0 0;
+  transform:rotate(45deg);transition:transform .22s ease, margin-top .22s ease}
+#퀘스트띠.펼침 #퀘스트더::before{transform:rotate(135deg);margin-top:-4px}
 
 /* 다 했을 때 — 띠가 금빛으로 바뀌어 **누르라고** 말한다 */
 #퀘스트띠.됐다{background:linear-gradient(#ffd96a,#f0b31e);
@@ -1016,10 +1039,11 @@ body{display:flex;justify-content:center;align-items:stretch}
 #퀘스트띠.끝{opacity:.7}
 
 /* 할 일 창 안의 「하는 법」 — 노란 띠로 눈에 먼저 들어오게 */
-.퀘법{background:rgba(236,180,30,.18);border:2px solid rgba(236,180,30,.5);
-  border-radius:12px;padding:7px 10px;margin:6px 0 4px;
-  font-size:12.5px;font-weight:800;color:var(--판글);line-height:1.4}
-.퀘법 b{color:#9a6500}
+.퀘법{background:rgba(236,180,30,.2);border:1.5px solid rgba(236,180,30,.45);
+  border-radius:11px;padding:7px 10px;margin:0 0 9px;
+  font-size:12.5px;font-weight:800;color:#ffeeb4;line-height:1.45}
+.퀘법 b{color:#fff}
+.퀘법 .글속그림{vertical-align:-2px}
 #퀘스트과녁{flex:none;font-size:15px}
 /* 다 했을 때 — 노랗게 바뀌고 한 번씩 흔들린다 */
 #퀘스트띠.됐다{background:rgba(236,180,30,.95);border-color:#fff8dc;color:#3a2c00;
@@ -1034,18 +1058,32 @@ body{display:flex;justify-content:center;align-items:stretch}
 }
 /* 다 끝냈을 때 */
 #퀘스트띠.끝{opacity:.72}
+/* ⭐ 다 했을 때는 띠가 금빛이라 **속 글을 거꾸로** 뒤집는다 */
+#퀘스트띠.됐다 #퀘스트펼침{border-top-color:rgba(74,48,0,.25)}
+#퀘스트띠.됐다 .퀘풀이{color:rgba(58,44,0,.9)}
+#퀘스트띠.됐다 .퀘몫글{color:rgba(58,44,0,.82)}
+#퀘스트띠.됐다 .퀘차례{color:rgba(58,44,0,.62)}
+#퀘스트띠.됐다 .퀘상{background:rgba(255,255,255,.4);border-color:rgba(74,48,0,.2)}
+#퀘스트띠.됐다 .퀘상 b{color:#7a4a00}
+#퀘스트띠.됐다 .퀘법{background:rgba(255,255,255,.45);border-color:rgba(74,48,0,.22);color:#4a3000}
+#퀘스트띠.됐다 .퀘법 b{color:#7a4a00}
+#퀘스트띠.됐다 #퀘받기{background:linear-gradient(#4e7a2e,#3a6020);
+  border-color:#9ee86a;color:#fff;box-shadow:0 3px 0 #27450f}
 
-/* 자세히 보는 창 */
-#퀘스트칸{padding:4px 2px}
-.퀘풀이{font-size:13px;line-height:1.75;color:var(--글);margin-bottom:11px}
-.퀘막대{height:13px;border-radius:99px;background:#e6ecdf;overflow:hidden;margin-bottom:7px}
-.퀘막대 i{display:block;height:100%;border-radius:99px;
-  background:linear-gradient(180deg,#9ad24f,#6fae2e);transition:width .3s}
-.퀘몫글{font-size:13px;font-weight:800;color:var(--글);margin-bottom:12px}
-.퀘상{background:#f1f6ec;border:1px solid #d6e3c8;border-radius:10px;
-  padding:9px 12px;font-size:13px;line-height:1.8;margin-bottom:12px}
-.퀘상 b{color:#2f6f3f}
-.퀘차례{font-size:12px;color:#7b8a6e;font-weight:700;margin-bottom:8px}
+/* ⭐ 펼친 속의 글 — 띠가 어두우니 밝은 글이다 (2026-12-26).
+   ⚠ 전에는 크림빛 창 안이라 글이 검었다 — 그대로 두면 안 보인다. */
+.퀘풀이{font-size:12.5px;line-height:1.65;color:rgba(255,255,255,.88);margin-bottom:9px}
+.퀘몫글{font-size:12px;font-weight:800;color:rgba(255,255,255,.8);margin-bottom:9px}
+.퀘상{background:rgba(0,0,0,.26);border:1.5px solid rgba(255,255,255,.16);border-radius:11px;
+  padding:8px 11px;font-size:12.5px;line-height:1.75;margin-bottom:10px}
+.퀘상 b{color:#ffe88a}
+.퀘차례{font-size:11.5px;color:rgba(255,255,255,.62);font-weight:700;margin-bottom:6px}
+/* ⭐ 보상을 받는 단추 — 띠 안에서도 눈에 띄게 금빛이다 */
+#퀘받기{width:100%;background:linear-gradient(#ffd96a,#f0b31e);
+  border:2px solid #fff3c4;border-radius:12px;padding:9px;
+  font:900 13.5px/1 inherit;color:#4a3000;text-shadow:none;cursor:pointer;
+  box-shadow:0 3px 0 #b07f08}
+#퀘받기:active{transform:translateY(2px);box-shadow:0 1px 0 #b07f08}
 
 #알림칸{position:absolute;left:0;right:0;top:94px;z-index:9;
   display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
