@@ -806,12 +806,6 @@ body{display:flex;justify-content:center;align-items:stretch}
 #닫기:active,#기차닫기:active,.닫기단추:active{transform:translateY(2px);box-shadow:none}
 
 /* ── 씨앗 고르는 창 — 열린 작물이 둘 이상일 때만 뜬다 ── */
-/* ⭐ **할 일이 잠근 항목** (2026-12-25) — 「논을 누르세요」 걸음에서는 고를 수 없다 */
-.씨앗.잠김{opacity:.42;cursor:default;filter:grayscale(.6)}
-.씨앗막힘{grid-column:1/-1;background:rgba(236,180,30,.18);
-  border:2px solid rgba(236,180,30,.55);border-radius:12px;
-  padding:8px 10px;font-size:12px;font-weight:700;color:var(--판글);line-height:1.4}
-.씨앗막힘 b{color:#8a5a00;font-weight:900}
 #씨앗칸{display:flex;gap:9px;flex-wrap:wrap}
 .씨앗{flex:1 1 0;min-width:118px;cursor:pointer;
   display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -5522,12 +5516,6 @@ function 과녁대상(){
   var 몸 = function(골){ return document.querySelector(골); };
   var 단추 = function(id){ return document.getElementById(id); };
 
-  /* ⚠ **잠긴 창이 떠 있으면 닫기 단추부터** (2026-12-25). 「논을 누르세요」는 창이 뜨는
-     순간 다 한 것이 되는데, 그때 띠를 가리키면 **창에 가려 안 보이는 곳**을 가리키게 된다.
-     닫고 나오는 것이 그 걸음의 마지막이니 ✕ 를 가리킨다. */
-  if(떴("\uC528\uC557\uB36E\uAC1C") && 할일이막나("\uC528\uC557\uACE0\uB974\uAE30"))
-    return 단추("\uC528\uC557\uB2EB\uAE30");
-
   if(퀘스트됐나(q)) return 띠;              /* 다 했으면 받으라고 띠를 가리킨다 */
 
   /* ── 창이 떠 있으면 그 안 ── */
@@ -5539,8 +5527,6 @@ function 과녁대상(){
        ⭐ 작물이 **둘 이상** 열리면 어느 것인지 알려야 하니 그때는 창 안을 가리킨다. */
     if(h.종류 === "심기")
       return (열린작물().length > 1) ? 몸('#\uC528\uC557\uCE78 .\uC528\uC557[data-id="' + h.작물 + '"]') : null;
-    /* 「논을 누르세요」 걸음 — 고르는 것은 잠겼으니 **닫기 단추**를 가리킨다 */
-    if(할일이막나("\uC528\uC557\uACE0\uB974\uAE30")) return 단추("\uC528\uC557\uB2EB\uAE30");
     return null;
   }
   if(떴("\uAC74\uC124\uB36E\uAC1C")){                      /* 건설 */
@@ -7037,18 +7023,18 @@ function 할일이막나(무엇){
 function 씨앗그리기(){
   var 칸 = $("#씨앗칸");
   칸.innerHTML = "";
-  var 막힘 = 할일이막나("씨앗고르기");
-  if(막힘){
-    var 안 = document.createElement("div");
-    안.className = "씨앗막힘";
-    안.innerHTML = "지금은 <b>논을 눌러 보는 걸음</b>입니다 — " +
-                   "오른쪽 위 <b>✕</b> 를 눌러 닫고, 위쪽 할 일 띠를 누르십시오";
-    칸.appendChild(안);
-  }
+  /* ⚠⚠ **「씨앗고르기」 를 막던 코드를 걷어냈다** (2026-12-26). 대장님이 「ㄱ」 하셨다.
+     ⭐ 그것은 **「논을 누르세요」 가 따로 한 걸음이던 때**의 것이다. 12월 25일에
+        「논을 누르세요 → 벼를 선택하세요 → 심으세요」 셋을 **「논에 벼를 세 칸 심으세요」
+        한 걸음으로 합치면서**, 막을 다음 걸음이 없어졌다 — 빠뜨린 것이 아니라 없어진 것이다.
+     ⚠ 그래도 어느 걸음에도 안 걸린 채 **코드만 남아 있어**, 이 방이 「왜 안 걸려 있지」
+        하고 한참 헤맸다. 다음 방이 또 헤매지 않게 치운다.
+     ⭐ `할일이막나()` 라는 장치 자체는 남는다 — 끌어심기·끌어거두기가 쓴다.
+        그런 걸음을 다시 만들면 **그 걸음에 `막기:` 한 줄**을 적으면 된다. */
   열린작물().forEach(function(d){
     var 못삼 = S.돈 < d.씨값;
     var el = document.createElement("div");
-    el.className = "씨앗" + (못삼 ? " 못삼" : "") + (막힘 ? " 잠김" : "");
+    el.className = "씨앗" + (못삼 ? " 못삼" : "");
     el.setAttribute("data-id", d.id);   /* ⭐ 화살표가 이 작물을 집는다 */
     el.innerHTML =
       '<img src="' + 그림[품목맵[d.거둠품목].아이콘] + '" alt="">' +
@@ -7056,10 +7042,7 @@ function 씨앗그리기(){
       '<div class="씨앗값">씨 ' + 돈글(d.씨값) + ' · ' + 때글(d.초) + '</div>' +
       '<div class="씨앗창고">' + 품목맵[d.거둠품목].이름 + ' ' +
         (S.창고[d.거둠품목] || 0) + '/' + 창고한도() + '</div>';
-    el.addEventListener("click", function(){
-      if(막힘){ 알림(글속그림("과녁아이콘") + " 지금은 논을 눌러 보는 걸음입니다 — 닫고 할 일 띠를 누르십시오"); return; }
-      씨앗고르기(d.id);
-    });
+    el.addEventListener("click", function(){ 씨앗고르기(d.id); });
     칸.appendChild(el);
   });
 }

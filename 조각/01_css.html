@@ -806,12 +806,6 @@ body{display:flex;justify-content:center;align-items:stretch}
 #닫기:active,#기차닫기:active,.닫기단추:active{transform:translateY(2px);box-shadow:none}
 
 /* ── 씨앗 고르는 창 — 열린 작물이 둘 이상일 때만 뜬다 ── */
-/* ⭐ **할 일이 잠근 항목** (2026-12-25) — 「논을 누르세요」 걸음에서는 고를 수 없다 */
-.씨앗.잠김{opacity:.42;cursor:default;filter:grayscale(.6)}
-.씨앗막힘{grid-column:1/-1;background:rgba(236,180,30,.18);
-  border:2px solid rgba(236,180,30,.55);border-radius:12px;
-  padding:8px 10px;font-size:12px;font-weight:700;color:var(--판글);line-height:1.4}
-.씨앗막힘 b{color:#8a5a00;font-weight:900}
 #씨앗칸{display:flex;gap:9px;flex-wrap:wrap}
 .씨앗{flex:1 1 0;min-width:118px;cursor:pointer;
   display:flex;flex-direction:column;align-items:center;gap:3px;
