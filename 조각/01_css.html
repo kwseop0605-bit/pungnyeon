@@ -165,15 +165,20 @@ body{display:flex;justify-content:center;align-items:stretch}
    돈주머니로 교체하자..그게 더 이쁘다」**, **「다 돈주머니로 하자고」** 하셨다.
    ⚠ 그래서 **금빛 원을 걷어냈다** — 이모지가 제 빛깔을 가지고 있어 원을 두르면
       가려지고 작아 보인다. 그림자만 남겨 윗줄의 다른 것들과 결을 맞춘다. */
-.동전{width:32px;height:32px;flex:0 0 auto;
-  display:flex;align-items:center;justify-content:center;
-  font-size:26px;line-height:1;
+/* ⭐ 2026-12-26에 **💰 이모지를 받은 돈주머니 그림으로** 바꿨다 — 7-4 */
+.동전{width:32px;height:32px;flex:0 0 auto;object-fit:contain;display:block;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+/* 글 사이에 끼는 작은 돈주머니 */
+.판머리그림{width:20px;height:20px;object-fit:contain;vertical-align:-4px}
+.돈알,.경험알,.자재알{width:15px;height:15px;object-fit:contain;display:inline-block;vertical-align:-3px}
+/* 상점 타일 한가운데에서는 크게 선다 */
+.상점타일 .그림 .자재알{width:46px;height:46px;vertical-align:0}
 
-/* 단계 — 파란 **다이아** (2026-12-22에 별에서 바꾸셨다).
-   테두리를 못 두르므로 흰 다이아 위에 작은 파란 다이아를 겹친다.
-   ⚠ 숫자를 다이아 **안에** 넣으면 clip-path 가 글자를 잘라 안 보인다 (겪음).
-      숫자는 다이아 **위에 따로 얹는다.** */
+/* 단계 — 파란 **보석** (2026-12-22에 별에서 다이아로 바꾸셨다).
+   ⭐⭐ 2026-12-26에 **css 로 그리던 다이아를 받은 보석 그림으로** 바꿨다 — 7-4.
+      그 전에는 `clip-path` 로 흰 다이아 위에 파란 다이아를 겹쳐 그렸다. 글 사이에
+      뜨는 경험 보석은 그림인데 **위 띠만 css 그림**이어서 **같은 경험이 두 모습**이었다.
+   ⚠ 숫자를 보석 **안에** 넣지 않는다 — 그림 위에 따로 얹는다. */
 /* ⚠⚠ 2026-12-25에 **줄였다가 그날 다시 늘렸고, 끝내 「탄력」으로 바꿨다.**
    처음에는 `flex:1` 이라 남는 폭을 **다 먹어** 화면 끝까지 늘어났고, 고정 폭 78px 로
    줄이니 이번에는 **「경험치게이지는 너무 짧고..ㅠㅠ」** 하셨다. 그래서 132px 로
@@ -186,14 +191,18 @@ body{display:flex;justify-content:center;align-items:stretch}
       돈이 「9,999관 9,999냥」처럼 길어지면 막대가 줄고, 「30푼」이면 끝까지 늘어난다.
    ⚠ `min-width:0` 이 없으면 flex 항목은 **제 내용보다 작아지지 않아** 밖으로 넘친다. */
 #돈칸{flex:0 0 auto}
-#단계칸{flex:1 1 auto;min-width:0;justify-content:flex-end}
+/* ⚠⚠⚠ **단계 칸은 늘어나면 안 된다** (2026-12-26). 대장님이 **「경험치 바가 왜
+   이렇게 변했니.. 좌측 정렬로 잘 나오다가 왜 중앙정렬인 된거니」** 하셨다.
+   ⭐ `flex:1 1 auto` 라 **띠가 남은 자리를 다 먹고** 그 안에서 내용만 오른쪽으로
+      몰렸다 — 재어 보니 띠는 166부터인데 다이아는 272부터라 **왼쪽 106픽셀이 빈 띠**였다.
+      창이 넓을수록 그 빈 자리가 커져 가운데로 밀려난 것처럼 보인다.
+   ⭐ `flex:0 1 auto` 면 띠가 **제 내용만큼만** 서서 돈 바로 옆에 붙고,
+      돈이 길어지면 그때만 줄어든다 (`min-width:0` 과 경험틀의 `min-width:64px` 이 맡는다). */
+#단계칸{flex:0 1 auto;min-width:0;justify-content:flex-end}
 .다이아틀{width:34px;height:34px;flex:0 0 auto;position:relative;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
-.다이아,.다이아속{position:absolute;
-  clip-path:polygon(20% 0%, 80% 0%, 100% 35%, 50% 100%, 0% 35%)}
-.다이아{left:0;top:0;width:34px;height:34px;background:#fff}
-.다이아속{left:3px;top:3px;width:28px;height:28px;
-  background:linear-gradient(#7fd8ff 0%, #35a8ef 46%, #0f66bd 100%)}
+.다이아{position:absolute;left:0;top:0;width:34px;height:34px;
+  object-fit:contain;display:block}
 #단계뱃지{position:absolute;left:0;top:0;width:34px;height:34px;
   display:flex;align-items:center;justify-content:center;padding-bottom:11px;
   color:#fff;font-size:13px;font-weight:900;
@@ -210,8 +219,11 @@ body{display:flex;justify-content:center;align-items:stretch}
 
 /* ── 아래 — 주문 단추 하나만 ──────────────────────
    ⭐ 2026-12-22에 **창고 띠를 걷었다.** 심을 작물은 칸을 눌러 고른다. */
-#아래{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:0 10px 10px;
-  display:flex;align-items:flex-end;justify-content:flex-end;gap:9px}
+/* ⚠ 2026-12-26에 **상점 단추가 들어와 여섯이 되었다.** 좁은 화면에서 넘치지 않게
+   단추가 함께 줄어들도록 `min-width:0` 과 `flex-shrink` 를 풀어 둔다. */
+#아래{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:0 8px 10px;
+  display:flex;align-items:flex-end;justify-content:flex-end;gap:6px}
+#아래 .아래단추{flex:0 1 auto;min-width:0}
 
 /* ⭐ 주문판은 늘 펴두지 않는다 (2026-12-22). 이 단추를 눌러야 뜬다 */
 /* 보낼 수 있는 주문이 몇인지 — 없으면 안 뜬다 */
@@ -264,17 +276,11 @@ body{display:flex;justify-content:center;align-items:stretch}
 /* 도움말과 설정은 왼쪽, 창고와 주문은 오른쪽으로 갈라 세운다 */
 .아래틈{flex:1 1 auto;min-width:0}
 
-#도움말단추 .물음표{width:32px;height:28px;display:flex;align-items:center;
-  justify-content:center;font-size:23px;font-weight:900;color:#3f8fd0;
-  text-shadow:0 2px 0 rgba(0,0,0,.18)}
-/* 톱니 — 가운데 구멍 뚫린 동그라미에 이가 넷 */
-#설정단추 .톱니{width:32px;height:28px;position:relative}
-#설정단추 .톱니::before{content:"";position:absolute;left:4px;top:1px;
-  width:24px;height:24px;border-radius:50%;
-  background:#9a8a70;border:2px solid #6d5f4a;
-  box-shadow:inset 0 0 0 5px var(--판)}
-#설정단추 .톱니::after{content:"";position:absolute;left:0;top:9px;
-  width:32px;height:8px;background:#9a8a70;border:2px solid #6d5f4a;border-radius:2px}
+/* ⚠⚠ 2026-12-26에 **아래 단추 여섯을 다 받은 그림으로 바꿨다.**
+   그 전에는 도움말이 파란 「?」 글자, 설정이 css 로 그린 동그라미, 건설과 상점이
+   이모지였다. 대장님이 꿈의마을 톱니와 견주시고 **「톱니 그림을 받는다」**,
+   이어 셋도 그림으로 하자 하셨다 — 7-4.
+   ⭐ 이제 여섯이 다 `.단추그림` 한 자리로 크기가 맞는다. */
 
 /* ── 아래 단추 속 그림 ───────────────────────────── */
 /* ⭐ 2026-12-22에 `창고아이콘`·`주문아이콘` 을 받아 넣었다.
@@ -326,7 +332,9 @@ body{display:flex;justify-content:center;align-items:stretch}
    하셔서 바꿨다. 전에는 여섯 항목의 글이 한 덩이로 다 펼쳐져 있었다.
    이제 머리만 늘어서고, 누르거나 낱말을 찾으면 그 글이 펼쳐진다. */
 #도움말찾기줄{position:relative;display:flex;align-items:center;margin-bottom:11px}
-#도움말돋보기{position:absolute;left:11px;font-size:14px;pointer-events:none;opacity:.6}
+/* ⭐ 2026-12-26: 🔍 이모지를 받은 돋보기 그림으로 바꿨다 — 7-4 */
+#도움말돋보기{position:absolute;left:10px;width:17px;height:17px;object-fit:contain;
+  pointer-events:none;opacity:.85}
 #도움말찾기{flex:1;min-width:0;font-family:inherit;font-size:13px;font-weight:700;
   color:var(--판글);padding:10px 34px 10px 33px;
   background:#fffaf0;border:2px solid #dcbd84;border-radius:14px;
@@ -515,8 +523,9 @@ body{display:flex;justify-content:center;align-items:stretch}
 }
 
 /* ── 🔨 건설 창 ──────────────────────────────────── */
-#건설단추 .망치{width:32px;height:28px;display:flex;align-items:center;
-  justify-content:center;font-size:21px;line-height:1}
+/* ⚠ 2026-12-26에 **상점 단추를 여기에 함께 걸었다.** 이 자리가 `#건설단추` 만
+   가리키고 있어서 상점 단추의 이모지가 제 크기로 안 서고 **단추 하나만 낮았다**
+   (높이 50 : 다른 것 60). 나란히 서는 단추는 크기가 하나도 달라선 안 된다. */
 #건설칸{max-height:min(66vh,470px);overflow-y:auto}
 .건설줄{display:flex;align-items:center;gap:11px;
   background:var(--줄);border:2px solid var(--줄테);border-radius:16px;
@@ -661,10 +670,9 @@ body{display:flex;justify-content:center;align-items:stretch}
   #아래{padding:0 8px 6px;gap:6px}
   .아래단추{width:52px;padding:4px 2px 3px;border-radius:13px}
   .아래단추 .단추글{font-size:9.5px}
-  #도움말단추 .물음표, #설정단추 .톱니, .아래단추 img{width:24px;height:21px}
-  #도움말단추 .물음표{font-size:18px}
+  .아래단추 img{width:24px;height:21px}
   #알림칸{top:64px;font-size:12px}
-  #퀘스트띠{top:40px}
+  #퀘스트띠{top:50px}
   #보기단추{bottom:70px;gap:5px}
   #보기단추 button{width:36px;height:36px;font-size:16px}
   #사기띠{bottom:64px;right:50px;padding:5px 8px 5px 10px}
@@ -682,7 +690,8 @@ body{display:flex;justify-content:center;align-items:stretch}
   cursor:pointer;box-shadow:0 3px 7px rgba(0,0,0,.22);line-height:1;
   display:flex;align-items:center;justify-content:center;padding:0}
 #보기단추 button:active{transform:scale(.92)}
-#지도단추{font-size:21px}
+/* ⭐ 2026-12-26: 🗺 이모지를 받은 두루마리 지도 그림으로 바꿨다 — 7-4 */
+#지도단추 img{width:26px;height:26px;object-fit:contain;display:block;margin:0 auto}
 
 #지도판{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);
   z-index:40;width:min(86vw,330px);background:#fff8e8;border:3px solid #c9a86a;
@@ -696,6 +705,35 @@ body{display:flex;justify-content:center;align-items:stretch}
   background:#d8a93a;color:#fff;font-size:13px;font-weight:900;cursor:pointer}
 
 /* 🧱 자재 사기 — 건설 화면 맨 위 (2026-12-25) */
+/* ── 🏪 상점 (2026-12-26) ───────────────────────────────
+   ⭐ 잘 나가는 농장게임(꿈의마을·헤이데이)의 상점을 보고 짰다 — `기획.md` 「📚 찾아본 것」.
+      목록이 아니라 **격자 타일**이고, **값은 타일 아래 단추**에 적히며, 위에 **갈래 탭**이 선다. */
+/* 마니 한 알 — 글 사이에 끼는 작은 여의주 */
+.마니알{width:15px;height:15px;object-fit:contain;display:inline-block;vertical-align:-3px}
+.마니알.큰알{width:46px;height:46px;vertical-align:0}
+.상점지갑{display:flex;justify-content:flex-end;gap:7px;margin-bottom:10px}
+.상점지갑 span{background:#fff8e8;border:2px solid #e2d2ad;border-radius:99px;
+  padding:5px 12px;font-size:12.5px;font-weight:900;color:#2f7d32;white-space:nowrap}
+.상점탭줄{display:flex;gap:7px;margin-bottom:11px}
+.상점탭{flex:1;padding:9px 4px;border-radius:13px;border:2px solid #e2d2ad;
+  background:#f6ecd4;color:#9a8763;font-size:12.5px;font-weight:900;cursor:pointer;
+  font-family:inherit;transition:background .12s,color .12s}
+.상점탭:active{transform:translateY(1px)}
+.상점탭.고름{background:#6ab04c;border-color:#4e8c36;color:#fff}
+.상점격자{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.상점격자.둘칸{grid-template-columns:repeat(2,1fr)}
+.상점타일{background:#fff8e8;border:2px solid #e2d2ad;border-radius:15px;
+  padding:9px 7px 9px;text-align:center;display:flex;flex-direction:column;gap:5px}
+.상점타일 .이름{font-size:12px;font-weight:900;color:#6b4e1e;line-height:1.2}
+.상점타일 .그림{height:54px;display:flex;align-items:center;justify-content:center;
+  font-size:36px;line-height:1}
+.상점타일 .그림 img{width:48px;height:48px;object-fit:contain;display:block}
+.상점타일 .셈{font-size:10.5px;color:#8a7a5c;line-height:1.3}
+.상점타일 .단{display:flex;flex-direction:column;gap:4px;margin-top:auto}
+.상점타일 .단 .btn{font-size:11.5px;padding:6px 4px;white-space:nowrap}
+.상점풀이{font-size:11px;color:#8a7a5c;margin-top:10px;line-height:1.5;text-align:center}
+#상점꼬리{font-size:11px;color:#8a7a5c;margin-top:9px;line-height:1.5}
+
 #자재사기{background:#fff8e8;border:2px solid #e2d2ad;border-radius:14px;
   padding:11px 12px;margin-bottom:12px}
 .자재머리{font-size:13px;font-weight:900;color:#6b4e1e;margin-bottom:9px}
@@ -752,11 +790,11 @@ body{display:flex;justify-content:center;align-items:stretch}
 .못함{font-size:11.5px;font-weight:800;color:#c92f22}
 
 /* ── 떠오르는 창 둘이 함께 쓰는 꾸밈 ──────────────── */
-#덮개,#씨앗덮개,#창고덮개,#도움말덮개,#설정덮개,#연구덮개,#구역덮개,#건설덮개,#퀘스트덮개,#기차덮개{position:absolute;inset:0;z-index:8;display:none;
+#덮개,#씨앗덮개,#창고덮개,#상점덮개,#도움말덮개,#설정덮개,#연구덮개,#구역덮개,#건설덮개,#퀘스트덮개,#기차덮개{position:absolute;inset:0;z-index:8;display:none;
   align-items:center;justify-content:center;padding:16px;
   background:rgba(14,26,8,.55)}
-#덮개.열림,#씨앗덮개.열림,#창고덮개.열림,#도움말덮개.열림,#설정덮개.열림,#연구덮개.열림,#구역덮개.열림,#건설덮개.열림,#퀘스트덮개.열림,#기차덮개.열림{display:flex}
-#주문판,#씨앗판,#창고판,#도움말판,#설정판,#연구판,#구역판,#건설판,#퀘스트판,#기차판{position:relative;width:100%;max-width:410px;
+#덮개.열림,#씨앗덮개.열림,#창고덮개.열림,#상점덮개.열림,#도움말덮개.열림,#설정덮개.열림,#연구덮개.열림,#구역덮개.열림,#건설덮개.열림,#퀘스트덮개.열림,#기차덮개.열림{display:flex}
+#주문판,#씨앗판,#창고판,#상점판,#도움말판,#설정판,#연구판,#구역판,#건설판,#퀘스트판,#기차판{position:relative;width:100%;max-width:410px;
   background:var(--판);border:3px solid var(--테);border-radius:22px;
   box-shadow:0 6px 0 rgba(120,86,32,.4), 0 12px 28px rgba(14,26,8,.5);
   padding:11px 11px 13px}
@@ -881,7 +919,10 @@ body{display:flex;justify-content:center;align-items:stretch}
    찾아보니(`기획.md` 의 「📚 찾아본 것」) 농장게임의 할 일은 거의 같은 꼴이다 —
    **왼쪽에 목표 그림 · 가운데에 제목과 하는 법 · 아래에 얼마나 했는지 막대.**
    ⭐ 그래서 넷을 세운다: 그림틀 · 제목+셈 · 하는 법 · 참 막대. */
-#퀘스트띠{position:absolute;left:12px;right:12px;top:52px;z-index:5;
+/* ⚠⚠ **위 띠와 겹치지 않게 내려 앉힌다** (2026-12-26). 대장님이 **「퀘스트창하고
+   계속 겹치고 있다」** 하셨다. 재어 보니 위 띠의 알약 아래가 56인데 할 일 띠가 52에서
+   시작해 **4픽셀 겹쳤고**, 할 일 띠가 z-index 5 라 위 띠를 덮었다. */
+#퀘스트띠{position:absolute;left:12px;right:12px;top:62px;z-index:5;
   display:flex;align-items:center;gap:10px;
   background:linear-gradient(rgba(38,54,26,.93), rgba(26,38,18,.93));
   border:2px solid rgba(255,255,255,.22);

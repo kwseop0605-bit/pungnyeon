@@ -10,12 +10,12 @@
   <div id="위">
     <div class="재물" id="돈칸">
       <!-- ⭐ 2026-12-25에 대장님이 **「다 돈주머니로 하자고」** 하셔서 금빛 ₩ 동전을 돈주머니로 바꿨다 -->
-      <div class="동전">💰</div>
+      <img class="동전" id="돈그림" alt="">
       <div class="재물글" id="돈">0푼</div>
     </div>
     <div class="재물" id="단계칸">
       <div class="다이아틀">
-        <div class="다이아"></div><div class="다이아속"></div>
+        <img class="다이아" id="경험그림" alt="">
         <div id="단계뱃지">1</div>
       </div>
       <div id="경험틀">
@@ -52,7 +52,7 @@
     <button id="사기띠끝" type="button">끝내기</button>
   </div>
   <div id="보기단추">
-    <button id="지도단추" type="button" title="지도">🗺</button>
+    <button id="지도단추" type="button" title="지도"><img id="지도단추그림" alt=""></button>
     <button id="키우기" type="button" title="크게">＋</button>
     <button id="줄이기" type="button" title="작게">－</button>
   </div>
@@ -65,16 +65,21 @@
 
   <div id="아래">
     <button id="도움말단추" class="아래단추" type="button">
-      <div class="물음표">?</div>
+      <img class="단추그림" id="도움말단추그림" alt="">
       <div class="단추글">도움말</div>
     </button>
     <button id="설정단추" class="아래단추" type="button">
-      <div class="톱니"></div>
+      <img class="단추그림" id="설정단추그림" alt="">
       <div class="단추글">설정</div>
     </button>
     <button id="건설단추" class="아래단추" type="button">
-      <div class="망치">🔨</div>
+      <img class="단추그림" id="건설단추그림" alt="">
       <div class="단추글">건설</div>
+    </button>
+    <!-- 🏪 상점 — 2026-12-26에 대장님이 「자재는 상점메뉴에 있어야지」 하셔서 새로 냈다 -->
+    <button id="상점단추" class="아래단추" type="button">
+      <img class="단추그림" id="상점단추그림" alt="">
+      <div class="단추글">상점</div>
     </button>
     <div class="아래틈"></div>
     <button id="창고단추" class="아래단추" type="button">
@@ -104,7 +109,7 @@
       <button class="닫기단추" id="도움말닫기" type="button">✕</button>
       <!-- 🔍 찾는 칸 — 낱말을 넣으면 그 낱말이 든 항목만 펼쳐서 보여준다 -->
       <div id="도움말찾기줄">
-        <span id="도움말돋보기">🔍</span>
+        <img id="도움말돋보기" alt="">
         <input id="도움말찾기" type="search" autocomplete="off"
                placeholder="찾을 낱말을 넣으세요 — 보기) 떡, 백미, 주문">
         <button id="도움말지우기" type="button" title="찾는 낱말 지우기">✕</button>
@@ -132,11 +137,20 @@
     </div>
   </div>
 
+  <!-- 🏪 상점 — 돈과 마니로 자재·거름을 산다 -->
+  <div id="상점덮개">
+    <div id="상점판">
+      <div class="판머리">상점</div>
+      <button class="닫기단추" id="상점닫기" type="button">✕</button>
+      <div id="상점칸"></div>
+    </div>
+  </div>
+
   <!-- 🔨 건설 — 지을 수 있는 시설을 고른다 -->
   <!-- 🎯 퀘스트 자세히 -->
   <div id="퀘스트덮개">
     <div id="퀘스트판">
-      <div class="판머리">🎯 할 일</div>
+      <div class="판머리"><img class="판머리그림" id="퀘스트판그림" alt=""> 할 일</div>
       <button class="닫기단추" id="퀘스트닫기" type="button">✕</button>
       <div id="퀘스트칸"></div>
     </div>
