@@ -18,7 +18,14 @@
      ⚠⚠ 이것은 **기준을 바꾸는 것이 아니라 눈에 보기 좋게 다듬는 한 값**이다.
         그래서 여기 **한 군데에만** 둔다 — 고칠 일이 있으면 이 줄만 고친다.
      ⚠ `.칸 .풀` 과 `싹틈` 이 둘 다 이 값을 쓴다. 한쪽만 고치면 심을 때 튄다. */
-  --작물내림:5px;
+  /* ⭐⭐ **5px 에서 18px 으로 내렸다** (2026-12-26). 대장님이 **「지금 사진을 보면
+     작물들이 다 논이나 밭 위쪽에 있다」**, 이어 **「꼭 뿌리가 논, 밭의 중앙에
+     위치 안해도 된다는 말이지.. 잘 어울리게 표시를 해라」** 하셨다.
+     ⚠ 5px 이면 뿌리가 마름모 한가운데에 붙어, **앞쪽 두둑 절반이 통째로 비어**
+        작물이 칸 뒤편에 선 꿴이었다.
+     ⭐ 눈으로 16 · 18 · 22 를 놓고 골랐다 — 22 는 뿌리가 앞 두둑에 걸쳐 지나쳐고,
+        18 이 다 자란 것과 새싹 둘 다 칸에 잘 얹혔다. */
+  --작물내림:18px;
   --판:#fff6e2;          /* 크림색 판 바탕 */
   --판글:#4a3415;        /* 판 위에 적는 글씨 */
   --테:#c89a52;          /* 판 테두리 — 갈색 금빛 */
@@ -405,6 +412,23 @@ body{display:flex;justify-content:center;align-items:stretch}
 .연구막대 i{display:block;height:100%;border-radius:99px;
   background:linear-gradient(#8cd45f,var(--경험));transition:width .4s}
 .연구끝{flex:1;font-size:12.5px;font-weight:900;color:#2f6f1f}
+/* ⭐ **마쳐다 체크는 css 로 그린다** (2026-12-26). 7-4가 이모지를 금하고
+   **기구 표시는 css 로 그리라** 한다. 네모의 두 변만 테두리를 두고 돌리면 체크다. */
+.연구끝::before{content:"";display:inline-block;width:5px;height:10px;margin-right:7px;
+  border:solid #3f8a26;border-width:0 2.5px 2.5px 0;transform:rotate(42deg) translateY(-1px)}
+/* ⭐⭐ **도움말의 글머리표도 css 로 그린다** — 짚는 표시는 금빛 마름모,
+   「더 찾아보기」는 책등 모양의 짧은 막대다. */
+.짚{display:inline-block}
+/* ⭐ **조심할 일을 짚는 표시** — 붉은 세모. 네모 두 변을 투명하게 두면 세모가 된다. */
+.살핌{display:inline-block}
+.살핌::before{content:"";display:inline-block;width:0;height:0;margin-right:6px;
+  border-left:5px solid transparent;border-right:5px solid transparent;
+  border-bottom:9px solid #d98b2b;vertical-align:0}
+.짚::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;
+  background:#f5b320;transform:rotate(45deg);vertical-align:0}
+.도움자료 b::before{content:"";display:inline-block;width:4px;height:12px;margin-right:7px;
+  border-radius:1px;background:#8a6b2e;vertical-align:-2px;
+  box-shadow:6px 0 0 -1px #c89a52 inset}
 .연구가름{height:2px;background:#e2cfa6;margin:9px 0 7px}
 
 /* ── ⬆ 시설 올리기 줄 ─────────────────────────────── */

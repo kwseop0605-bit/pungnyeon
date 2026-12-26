@@ -435,11 +435,35 @@ window.점검하기 = async function(){
     return { 됨: 빈것.length === 0, 값: 빈것.length ? 빈것.join(" · ") : "다 있다" };
   });
 
-  /* 17. 화면 글에 이모지가 안 남았다 (물건·사람·자연) */
+  /* 17. 화면 글에 이모지가 안 남았다 (물건·사람·자연)
+     ⚠⚠ **2026-12-26에 이 점검이 얕아서 놓쳤다.** `document.body.innerText` 만 보니
+        **창을 안 연 글**(도움말·할 일 풀이·연구 풀이·품목·건물)이 한 줄도 안 들어왔다.
+        도움말에 📖 다섯 · 🌱 셋 · ⭐ 하나가 남아 있는데도 「없음」 이라고 했다.
+     ⭐ 이제 **정의 표까지 다 훑는다** — 화면에 뜰 글은 거기에 다 적혀 있다. */
   잰다("화면 글에 이모지가 안 남았다", function(){
-    var 글 = document.body.innerText || "";
-    var 난것 = 글.match(/[\u{1F300}-\u{1FAFF}]/gu) || [];
-    return { 됨: 난것.length === 0, 값: 난것.length ? 난것.join(" ") : "없음" };
+    /* ⚠ 범위를 넓혔다 (2026-12-26) — ⚠ 와 ⭐ 도 이모지다. 글머리표는 css 로 그린다. */
+    var 패 = /[\u{1F300}-\u{1FAFF}\u{2B00}-\u{2BFF}\u{26A0}\u{2705}\u{2728}]/gu;
+    var 난것 = [], 어디 = [];
+    function 담(곳, 글){
+      if(typeof 글 !== "string") return;
+      var ㄴ = 글.replace(/<[^>]*>/g, "").match(패);
+      if(ㄴ){ 난것 = 난것.concat(ㄴ); if(어디.indexOf(곳) < 0) 어디.push(곳); }
+    }
+    담("화면", document.body.innerText || "");
+    if(typeof 도움말거리 === "function")
+      도움말거리().forEach(function(d){ 담("도움말", d.머리); 담("도움말", d.글); });
+    if(typeof 퀘스트정의 !== "undefined")
+      퀘스트정의.forEach(function(q){ 담("할일", q.이름); 담("할일", q.풀이); });
+    if(typeof 연구정의 !== "undefined")
+      연구정의.forEach(function(r){ 담("연구", r.이름); 담("연구", r.풀이); });
+    if(typeof 품목정의 !== "undefined")
+      품목정의.forEach(function(d){ 담("품목", d.이름); 담("품목", d.한줄); });
+    if(typeof 건물정의 !== "undefined")
+      건물정의.forEach(function(b){ 담("건물", b.이름); 담("건물", b.풀이); });
+    if(typeof 자재정의 !== "undefined")
+      자재정의.forEach(function(z){ 담("자재", z.이름); 담("자재", z.한줄); });
+    return { 됨: 난것.length === 0,
+             값: 난것.length ? 어디.join("·") + " — " + 난것.join(" ") : "없음" };
   });
 
   /* ─── 🛣 도로 (2026-12-26) ─────────────────────────────── */
@@ -569,6 +593,34 @@ window.점검하기 = async function(){
     });
     return { 됨: 틀어진것.length === 0,
              값: 틀어진것.length ? "⚠ " + 틀어진것.join(" · ") : "다 붙었다" };
+  });
+
+  /* 28. css 가 통째로 살아 있다
+     ⚠⚠⚠ 2026-12-26에 **`조각/01_css.html` 을 0 바이트로 만들었다.**
+        파이썬 스크립트가 `io.open(p, "w")` 로 파일을 **열어 비운 뒤** 쓰다가
+        인코딩 허물로 멈췤다. 합치기는 문법만 보니 **그대로 통과했다.**
+     ⭐ 그래서 화면이 본디 꿴로 서는지를 재는 줄을 둔다 — 칸 크기·위 띄·아래 단추.
+     ⭐⭐ 쓰는 쪽에서도 고쳐다 — **다 만들고 나서 한 번에 쓴다.** */
+  잰다("css 가 통째로 살아 있다", function(){
+    var 띠 = document.getElementById("위띠") || document.querySelector(".위띠");
+    var 아래 = document.getElementById("아래단추") || document.querySelector(".아래단추");
+    var 칸 = document.querySelector(".칸");
+    var 잰것 = [];
+    if(칸){
+      var r = 칸.getBoundingClientRect();
+      잰것.push("칸 " + Math.round(r.width) + "x" + Math.round(r.height));
+      if(r.width < 20 || r.height < 10) return { 됨:false, 값:"칸이 안 섰다 — " + 잰것.join(" ") };
+    }
+    var 바탕 = getComputedStyle(document.body).backgroundColor;
+    var 내림 = getComputedStyle(document.documentElement).getPropertyValue("--작물내림").trim();
+    잰것.push("작물내림 " + (내림 || "없음"));
+    if(!내림) return { 됨:false, 값:"css 변수가 없다 — " + 잰것.join(" ") };
+    if(아래){
+      var a = 아래.getBoundingClientRect();
+      잰것.push("아래 단추줄 " + Math.round(a.height));
+      if(a.height < 30) return { 됨:false, 값:"단추줄이 안 섰다 — " + 잰것.join(" ") };
+    }
+    return { 됨:true, 값:잰것.join(" · ") };
   });
 
   /* 28. 허물이 하나도 안 났다 */

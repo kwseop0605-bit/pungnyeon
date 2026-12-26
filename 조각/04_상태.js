@@ -251,14 +251,14 @@ function 경험넣기(몇){
     알림("\u2B06 " + S.단계 + "레벨이 되었습니다");
     var 새것 = 작물정의.filter(function(d){ return d.열림단계 === S.단계; });
     새것.forEach(function(d){
-      setTimeout(function(){ 알림("🌱 " + d.심는이름 + 를을(d.심는이름) + " 심을 수 있습니다"); }, 1400);
+      setTimeout(function(){ 알림(글속그림("파종") + " " + d.심는이름 + 를을(d.심는이름) + " 심을 수 있습니다"); }, 1400);
     });
     /* ⭐ 단계가 오르면 새로 지을 수 있는 시설의 자리가 드러난다 (2026-12-22) */
     var 새집 = 건물정의.filter(function(b){ return b.열림단계 === S.단계; });
     건물다시보기();
     새집.forEach(function(b){
       setTimeout(function(){
-        알림("🔨 " + b.이름 + 를을(b.이름) + " 지을 수 있습니다 — " + 돈글(b.값), true);
+        알림(글속그림("건설아이콘") + " " + b.이름 + 를을(b.이름) + " 지을 수 있습니다 — " + 돈글(b.값), true);
       }, 2200);
     });
   }
