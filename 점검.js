@@ -803,7 +803,9 @@ window.점검하기 = async function(){
        ⚠ 2026-12-27에 2칸 격자에 넣었더니 설명이 **석 줄로 접혔다.**
           픽셀시티처럼 가로로 펴서 고쳤으니, 다시 접히면 여기서 걸린다. */
     var 큰 = 칸.querySelectorAll(".\uC81C\uC548\uC904");
-    if(큰.length !== 2) 틀림.push("\uD070 \uC904\uC774 " + 큰.length + "\uAC1C");
+    /* ⚠ **레벨 12 에서는 보상형 하나뿐이다** — 무작위 제거는 31부터 선다.
+       2026-12-27에 그 규칙이 생기면서 이 줄이 거짓으로 틀렸다. 그물을 고쳤다. */
+    if(큰.length !== 1) 틀림.push("\uB808\uBCA8 12 \uC5D0 \uC904\uC774 " + 큰.length + "\uAC1C");
     else {
       var 접힘 = 0;
       [].forEach.call(큰, function(x){
@@ -811,10 +813,22 @@ window.점검하기 = async function(){
         if(p && p.offsetHeight > parseFloat(getComputedStyle(p).lineHeight) * 1.6) 접힘++;
       });
       if(접힘) 틀림.push("\uC124\uBA85\uC774 " + 접힘 + "\uAC1C \uC811\uD614\uB2E4");
-      else 잰것.push("\uD070 \uC904 2 \u00b7 \uC124\uBA85 \uD55C \uC904");
+      else 잰것.push("\uC904 " + 큰.length + " \u00b7 \uC124\uBA85 \uD55C \uC904");
     }
 
-    /* ⑤ 산 것은 단추가 막힌다 */
+    /* ⑤ 무작위 광고 제거는 **레벨 31부터** 상점에 선다
+       ⚠ 2026-12-27에 대장님이 **「그럼 무작위광고제거도 31부터 나타나게 해야한다」**
+          하셨다 — 그 전에는 무작위 광고가 아예 안 뜨니 없앨 것이 없다. */
+    S.단계 = 광고수치.전면레벨 - 1; 상점그리기();
+    var 낮 = 칸.querySelectorAll(".\uC81C\uC548\uC904").length;
+    if(낮 !== 1) 틀림.push("\uB808\uBCA8 " + S.단계 + "\uC5D0 \uC81C\uAC70\uAC00 " + 낮 + "\uAC1C");
+    S.단계 = 광고수치.전면레벨; 상점그리기();
+    var 높 = 칸.querySelectorAll(".\uC81C\uC548\uC904").length;
+    if(높 !== 2) 틀림.push("\uB808\uBCA8 " + S.단계 + "\uC5D0 \uC81C\uAC70\uAC00 " + 높 + "\uAC1C");
+    if(낮 === 1 && 높 === 2) 잰것.push("\uBB34\uC791\uC704 \uC81C\uAC70\uB294 " + 광고수치.전면레벨 + "\uBD80\uD130");
+    S.단계 = 12;
+
+    /* ⑥ 산 것은 단추가 막힌다 */
     S.산것.전면제거 = true; 상점그리기();
     var 샀 = 칸.querySelectorAll(".\uC81C\uC548\uC904.\uC0C0\uB2E4");
     if(샀.length !== 1) 틀림.push("\uC0B0 \uAC83\uC774 " + 샀.length + "\uAC1C\uB85C \uBCF4\uC778\uB2E4");
