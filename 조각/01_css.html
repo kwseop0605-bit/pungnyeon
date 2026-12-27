@@ -805,6 +805,82 @@ body{display:flex;justify-content:center;align-items:stretch}
 .광고밑{font-size:11.5px;font-weight:700;color:#8d9c7c;margin-top:5px}
 .광고틀.됨 .광고밑{color:#8a6b2e}
 
+/* ⭐⭐ 묶음 머리글 (2026-12-27) — 탭 대신 이것으로 가른다.
+   왼쪽에 굵은 이름, 오른쪽에 작은 곁말. 사이를 가는 줄로 잇는다. */
+.상점머리{display:flex;align-items:baseline;gap:9px;margin:16px 0 9px}
+.상점머리:first-of-type{margin-top:4px}
+.상점머리글{flex:0 0 auto;font-size:13.5px;font-weight:900;color:#5a4420}
+.상점머리글::before{content:"";display:inline-block;width:4px;height:13px;
+  margin-right:7px;vertical-align:-1px;border-radius:99px;background:#6ab04c}
+.상점머리곁{flex:1 1 auto;font-size:10.5px;color:#a0906f;text-align:right;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ⭐⭐ **광고 제거 줄** (2026-12-27).
+   처음에 픽셀시티처럼 파란 바탕에 빛살을 깔고 크게 만들었더니 대장님이
+   **「광고제거 크게 안해도 된다」** 하셨다. 크기와 꾸밈을 걷어내고
+   **상점의 다른 항목과 같은 결**(크림빛 바탕 · 황갈 테두리)로 되돌렸다.
+   ⭐ **가로로 벌리는 것은 그대로 둔다** — 2칸 격자일 때 설명이 석 줄로 접혔는데,
+     가로로 펴면 한 줄에 들어간다. 큰 것과 가로인 것은 다른 이야기다. */
+.제안묶음{display:flex;flex-direction:column;gap:8px}
+.제안줄{display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:14px;
+  border:2px solid #e2d2ad;background:#fff8e8}
+
+/* 표시는 44px 로 그려 두었으니 줄 안에서만 줄인다 */
+.제안줄표{flex:0 0 auto;width:34px;height:34px;color:#8a7a5c;position:relative}
+.제안줄표.광고끔표::before,.제안줄표.광고끔표::after,
+.제안줄표.바로표::before,.제안줄표.바로표::after{transform-origin:0 0}
+.제안줄 .광고끔표,.제안줄 .바로표{transform:scale(.77);transform-origin:0 50%;margin:0}
+
+.제안줄글{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.제안줄이름{font-size:13px;font-weight:900;color:#6b4e1e}
+.제안줄풀이{font-size:11px;font-weight:700;color:#8a7a5c;line-height:1.35}
+
+.제안줄값{flex:0 0 auto;padding:8px 12px;border-radius:11px;
+  border:2px solid #4e8c36;background:linear-gradient(#7fd04f,#4e9c2b);
+  color:#fff;font:900 12px/1 inherit;cursor:pointer;white-space:nowrap;
+  box-shadow:0 2px 0 #35701c;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.제안줄값:active{transform:translateY(1px);box-shadow:0 1px 0 #35701c}
+.제안줄값 .얼마마다{display:block;font-size:9.5px;font-weight:800;opacity:.9;margin-top:2px}
+
+/* ⚠ 이미 산 것은 가라앉히고 단추를 막는다 — 두 번 내시면 안 된다 */
+.제안줄.샀다{background:#eef3e6;border-color:#cfdcbe}
+.제안줄.샀다 .제안줄이름{color:#7e8f6a}
+.제안줄.샀다 .제안줄풀이{color:#9aab86}
+.제안줄.샀다 .제안줄표{color:#9aab86}
+.제안줄.샀다 .제안줄값{background:#cfdcbe;border-color:#bccba8;
+  color:#6e7d5c;box-shadow:none;text-shadow:none}
+
+/* ⭐ 광고 없애기 두 표시 — 7-4대로 **css 로 그린다.**
+   ⚠ 여의주를 빌려 쓰면 바로 위 「마니 사기」와 헷갈린다 (겪음). */
+.광고끔표,.바로표{display:block;width:44px;height:44px;position:relative;
+  color:#8a7a5c;margin:0 auto}
+
+/* 광고 끔 — 영상 네모에 빗금 */
+.광고끔표::before{content:"";position:absolute;left:5px;top:13px;
+  width:34px;height:22px;border:3px solid currentColor;border-radius:5px}
+.광고끔표::after{content:"";position:absolute;left:3px;top:20px;
+  width:38px;height:3px;background:currentColor;border-radius:2px;
+  transform:rotate(38deg);box-shadow:0 0 0 2.5px #fff8e8}
+.제안줄.샀다 .광고끔표::after{box-shadow:0 0 0 2.5px #eef3e6}
+/* 바로 받기 — 빨리 감기 세모 둘
+   ⚠ 폭을 **빗금 네모(38px)에 맞춘다** — 좁게 두었더니 나란히 섰을 때
+      이쪽만 허전해 보였다. 5px 에서 시작해 39px 에서 끝난다. */
+.바로표::before,.바로표::after{content:"";position:absolute;top:9px;
+  border-left:16px solid currentColor;
+  border-top:13px solid transparent;border-bottom:13px solid transparent}
+.바로표::before{left:5px}
+.바로표::after{left:23px}
+.상점타일.샀다 .광고끔표,.상점타일.샀다 .바로표{color:#9aab86}
+.상점타일.샀다 .광고끔표::after{box-shadow:0 0 0 2.5px #eef3e6}
+
+/* ⚠ 이미 산 것은 가라앉히고 단추를 막는다 — 두 번 내시면 안 된다 */
+.상점타일.샀다{background:#eef3e6;border-color:#cfdcbe}
+.상점타일.샀다 .이름{color:#7e8f6a}
+.상점타일.샀다 .btn[disabled]{background:#cfdcbe;border-color:#bccba8;
+  color:#6e7d5c;box-shadow:none}
+
+/* ⚠ 탭줄은 2026-12-27에 안 쓰게 되었다 — 되살릴 수 있게 꾸밈만 남긴다 */
 .상점탭줄{display:flex;gap:7px;margin-bottom:11px}
 .상점탭{flex:1;padding:9px 4px;border-radius:13px;border:2px solid #e2d2ad;
   background:#f6ecd4;color:#9a8763;font-size:12.5px;font-weight:900;cursor:pointer;
@@ -889,6 +965,22 @@ body{display:flex;justify-content:center;align-items:stretch}
   background:var(--판);border:3px solid var(--테);border-radius:22px;
   box-shadow:0 6px 0 rgba(120,86,32,.4), 0 12px 28px rgba(14,26,8,.5);
   padding:11px 11px 13px}
+/* ⭐⭐⭐ **상점만 창 안에서 굴러간다** (2026-12-27).
+   대장님이 **「항목별로 모으자고 / 스크롤로 내리면서 보면 되지」** 하셔서
+   탭을 걷어냈더니, 묶음 넷이 쌓여 창이 1,410px 가 되었다 — 화면이 768px 이라
+   **위아래가 잘렸다.** 덮개가 `align-items:center` 라 넘치는 쪽이 밖으로 나간다.
+   ⭐ 판을 세로 상자로 만들고 **속만** 굴린다 — 그래야 제목과 닫기 단추가
+     맨 위에 **붙박여** 있고 목록만 움직인다.
+   ⚠ **다른 아홉 창은 안 건드렸다** — 가장 긴 창고가 379px 라 넘칠 일이 없다.
+     나중에 어느 창이 길어지면 그 창에도 이 두 줄을 똑같이 준다. */
+#상점판{display:flex;flex-direction:column;max-height:calc(100% - 4px);min-height:0}
+#상점칸{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  margin-right:-5px;padding-right:5px}
+/* 굴림 막대를 가늘고 수수하게 — 크림빛 바탕에 묻히게 */
+#상점칸::-webkit-scrollbar{width:6px}
+#상점칸::-webkit-scrollbar-thumb{background:rgba(138,122,92,.35);border-radius:99px}
+#상점칸::-webkit-scrollbar-track{background:transparent}
+
 #주문머리,.판머리{font-size:14px;font-weight:900;opacity:.75;
   margin-bottom:9px;padding-left:4px}
 #닫기,#기차닫기,.닫기단추{position:absolute;right:9px;top:8px;width:30px;height:30px;border:0;

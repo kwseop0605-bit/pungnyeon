@@ -758,7 +758,78 @@ window.점검하기 = async function(){
              값: 틀림.length ? 틀림.join(" \u00b7 ") : 잰것.join(" \u00b7 ") };
   });
 
-  /* 33. 허물이 하나도 안 났다 */
+  /* 33. 상점이 묶음으로 쌓이고, 창 안에서 굴러간다
+     ⚠⚠ 2026-12-27에 탭을 걷어내면서 창이 1,410px 가 되어 **위아래가 잘렸다.**
+        덮개가 `align-items:center` 라 넘치는 쪽이 화면 밖으로 나간다.
+        눈으로만 보면 「길구나」 하고 넘어가기 쉬워, **재어서 걸리게 한다.**
+     ⚠ 광고 제거는 **이미 산 것이면 단추가 막혀야 한다** — 두 번 내시면 안 된다. */
+  잰다("\uC0C1\uC810\uC774 \uBB36\uC74C\uC73C\uB85C \uC313\uC774\uACE0 \uCC3D \uC548\uC5D0\uC11C \uAD74\uB7EC\uAC04\uB2E4", function(){
+    var 옛 = { ad: window.adBreak, 단계: S.단계,
+               산것: JSON.parse(JSON.stringify(S.산것)) };
+    var 잰것 = [], 틀림 = [];
+    window.adBreak = function(){};
+    S.단계 = 12; S.산것.전면제거 = false; S.산것.보상제거 = false;
+    상점열기();
+
+    var 판 = document.getElementById("\uC0C1\uC810\uD310");
+    var 칸 = document.getElementById("\uC0C1\uC810\uCE78");
+    if(!판 || !칸){ 상점닫기(); return { 됨:false, 값:"\uC0C1\uC810\uC774 \uC5C6\uB2E4" }; }
+
+    /* ① 탭이 없고 묶음 머리글이 셋이다 */
+    if(칸.querySelector(".\uC0C1\uC810\uD0ED")) 틀림.push("\uD0ED\uC774 \uB0A8\uC558\uB2E4");
+    var 머리 = [].map.call(칸.querySelectorAll(".\uC0C1\uC810\uBA38\uB9AC\uAE00"),
+                          function(x){ return x.textContent; });
+    if(머리.length < 3) 틀림.push("\uBA38\uB9AC\uAE00\uC774 " + 머리.length + "\uAC1C");
+    else 잰것.push(머리.join(" \u00b7 "));
+
+    /* ② 덤 받기 단추가 둘 (푼·마니) */
+    var 덤 = 칸.querySelectorAll(".\uAD11\uACE0\uD2C0").length;
+    if(덤 !== 2) 틀림.push("\uB364 \uBC1B\uAE30\uAC00 " + 덤 + "\uAC1C");
+    else 잰것.push("\uB364 \uBC1B\uAE30 2");
+
+    /* ③ 창이 화면 안에 들고, 속만 굴러간다 */
+    var 넘쳤나 = 판.getBoundingClientRect().bottom > innerHeight + 2 ||
+                 판.getBoundingClientRect().top < -2;
+    if(넘쳤나) 틀림.push("\uCC3D\uC774 \uD654\uBA74\uC744 \uB118\uB294\uB2E4 " + 판.offsetHeight + "px");
+    else 잰것.push("\uCC3D " + 판.offsetHeight + "px");
+    if(칸.scrollHeight > 칸.clientHeight + 4){
+      칸.scrollTop = 9999;
+      if(칸.scrollTop < 10) 틀림.push("\uAE38\uC740\uB370 \uAD74\uB7EC\uAC00\uC9C0 \uC54A\uB294\uB2E4");
+      else 잰것.push("\uAD74\uB9BC " + Math.round(칸.scrollTop) + "px");
+      칸.scrollTop = 0;
+    }
+
+    /* ④ 광고 제거는 **가로로 꽉 찬 큰 줄**이고, 설명이 한 줄에 들어간다
+       ⚠ 2026-12-27에 2칸 격자에 넣었더니 설명이 **석 줄로 접혔다.**
+          픽셀시티처럼 가로로 펴서 고쳤으니, 다시 접히면 여기서 걸린다. */
+    var 큰 = 칸.querySelectorAll(".\uC81C\uC548\uC904");
+    if(큰.length !== 2) 틀림.push("\uD070 \uC904\uC774 " + 큰.length + "\uAC1C");
+    else {
+      var 접힘 = 0;
+      [].forEach.call(큰, function(x){
+        var p = x.querySelector(".\uC81C\uC548\uC904\uD480\uC774");
+        if(p && p.offsetHeight > parseFloat(getComputedStyle(p).lineHeight) * 1.6) 접힘++;
+      });
+      if(접힘) 틀림.push("\uC124\uBA85\uC774 " + 접힘 + "\uAC1C \uC811\uD614\uB2E4");
+      else 잰것.push("\uD070 \uC904 2 \u00b7 \uC124\uBA85 \uD55C \uC904");
+    }
+
+    /* ⑤ 산 것은 단추가 막힌다 */
+    S.산것.전면제거 = true; 상점그리기();
+    var 샀 = 칸.querySelectorAll(".\uC81C\uC548\uC904.\uC0C0\uB2E4");
+    if(샀.length !== 1) 틀림.push("\uC0B0 \uAC83\uC774 " + 샀.length + "\uAC1C\uB85C \uBCF4\uC778\uB2E4");
+    else if(!샀[0].querySelector(".\uC81C\uC548\uC904\uAC12").disabled) 틀림.push("\uC0C0\uB294\uB370 \uB610 \uC0B4 \uC218 \uC788\uB2E4");
+    else 잰것.push("\uC0B0 \uAC83\uC740 \uB9C9\uD798");
+
+    /* 되돌린다 */
+    S.단계 = 옛.단계; S.산것 = 옛.산것;
+    if(옛.ad) window.adBreak = 옛.ad; else delete window.adBreak;
+    상점닫기();
+    return { 됨: 틀림.length === 0,
+             값: 틀림.length ? 틀림.join(" \u00b7 ") : 잰것.join(" \u00b7 ") };
+  });
+
+  /* 34. 허물이 하나도 안 났다 */
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
     return { 됨: ㅎ.length === 0, 값: ㅎ.length ? ㅎ.join(" · ") : "없음" };
