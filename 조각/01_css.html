@@ -74,14 +74,14 @@ body{display:flex;justify-content:center;align-items:stretch}
       그러니 자리잡기는 `translate(-50%, -100%)` **한 줄로 끝난다.**
    ⚠⚠ **그림마다 재지 않는다.** 재는 셈은 그림이 늘 때마다 답이 달라져 또 어긋난다.
       기준은 **그림을 만들어 넣는 자리**에 있다 (`기획.md` 의 「🎯 화면의 기준」). */
-/* ⭐⭐⭐ **작물이 말풍선 앞에 선다** (2026-12-27).
-   말풍선을 논 안으로 내렸더니 **갓 심은 벼가 통째로 가렸다.** 대장님께
-   갈래를 드리니 **「ㄱ」**(벼를 말풍선 앞에 세운다)을 고르셨다.
-   ⚠ 자리를 옮겨서는 안 풀린다 — 재어 보니 싹이 칸 위 꼭지에서 **6~40px** 이고
-     말풍선이 **17px** 이라, 논 안(20~50) 어디에 두든 싹 범위 안에 들어간다.
-   ⭐ 그래서 **쌓는 차례**를 바꾼다. 말풍선이 9 이니 작물은 10 이다.
-   ⚠ 벼가 가늘어 글자를 줄기가 조금 지나가지만, 「1분」은 읽힌다. */
-.칸 .풀{position:absolute;left:50%;top:50%;z-index:10;
+/* ⚠⚠⚠ **작물에 쌓는 차례를 매기지 않는다** (2026-12-27).
+   하루 사이에 한 번 매겼다가 되돌렸다. 말풍선을 논 안에 넣느라 벼가 가려지자
+   `z-index:10` 으로 벼를 앞에 세웠는데, 대장님이 **「말풍선이 작물 뒤로 가니
+   보이지를 않는다」** 하셨다. 맞는 말씀이다 — 남은 시간을 못 보면 말풍선이
+   있을 까닭이 없다.
+   ⭐ **말풍선이 늘 앞이다**(`z-index:9`). 작물은 그 뒤에 선다.
+   ⭐ 겹치지 않게 하는 몫은 **자리**가 진다 — 말풍선이 작물 꼭대기 위에 뜬다. */
+.칸 .풀{position:absolute;left:50%;top:50%;
   transform:translate(-50%, calc(-100% + var(--작물내림))) scaleX(var(--뒤집, 1));
   /* ⚠⚠⚠ **커지는 중심도 뿌리에 둔다** (2026-12-25). `scale()` 은 `transform-origin`
      을 중심으로 커지는데, 기본값이 요소 **한가운데**다. 그래서 싹이 작을 때는 뿌리가
@@ -980,11 +980,13 @@ body{display:flex;justify-content:center;align-items:stretch}
 .못함{font-size:11.5px;font-weight:800;color:#c92f22}
 
 /* ── 떠오르는 창 둘이 함께 쓰는 꾸밈 ──────────────── */
-#덮개,#씨앗덮개,#창고덮개,#상점덮개,#도움말덮개,#설정덮개,#연구덮개,#구역덮개,#건설덮개,#기차덮개{position:absolute;inset:0;z-index:8;display:none;
+#덮개,#씨앗덮개,#창고덮개,#상점덮개,#도움말덮개,#설정덮개,#연구덮개,#구역덮개,#건설덮개,#기차덮개,#묻기덮개{position:absolute;inset:0;z-index:8;display:none;
   align-items:center;justify-content:center;padding:16px;
   background:rgba(14,26,8,.55)}
-#덮개.열림,#씨앗덮개.열림,#창고덮개.열림,#상점덮개.열림,#도움말덮개.열림,#설정덮개.열림,#연구덮개.열림,#구역덮개.열림,#건설덮개.열림,#기차덮개.열림{display:flex}
-#주문판,#씨앗판,#창고판,#상점판,#도움말판,#설정판,#연구판,#구역판,#건설판,#기차판{position:relative;width:100%;max-width:410px;
+#덮개.열림,#씨앗덮개.열림,#창고덮개.열림,#상점덮개.열림,#도움말덮개.열림,#설정덮개.열림,#연구덮개.열림,#구역덮개.열림,#건설덮개.열림,#기차덮개.열림,#묻기덮개.열림{display:flex}
+/* ⚠ **묻는 창은 다른 창 위에 선다** — 창고나 상점이 열린 채로 물을 수 있다 */
+#묻기덮개{z-index:12}
+#주문판,#씨앗판,#창고판,#상점판,#도움말판,#설정판,#연구판,#구역판,#건설판,#기차판,#묻기판{position:relative;width:100%;max-width:410px;
   background:var(--판);border:3px solid var(--테);border-radius:22px;
   box-shadow:0 6px 0 rgba(120,86,32,.4), 0 12px 28px rgba(14,26,8,.5);
   padding:11px 11px 13px}
@@ -1010,6 +1012,22 @@ body{display:flex;justify-content:center;align-items:stretch}
   border-radius:50%;cursor:pointer;font-family:inherit;font-size:14px;font-weight:900;
   color:#7a5a24;background:#efdcb4;box-shadow:0 2px 0 #cbb085}
 #닫기:active,#기차닫기:active,.닫기단추:active{transform:translateY(2px);box-shadow:none}
+
+/* ⭐⭐⭐ **묻는 창** (2026-12-27). 대장님이 **「왜 거름은 사용할것인지를
+   묻지를 않는구나?」** 하셔서 만들었다. 까닭은 `02_뼈대.html` 에.
+   ⭐ 다른 창보다 좁게 둔다 — 한 줄 묻고 답하는 자리라 넓을 까닭이 없다. */
+#묻기판{max-width:330px}
+#묻기글{font-size:13.5px;font-weight:700;color:#5a4420;line-height:1.55;
+  padding:2px 4px 0}
+#묻기글 img{width:20px;height:20px;object-fit:contain;vertical-align:-4px}
+#묻기글 b{color:#2f7d32}
+/* ⚠ 두 단추는 **너비를 똑같이** 둔다 (7-4) — 하나만 커 보이면 그쪽으로 손이 간다 */
+#묻기단{display:flex;gap:9px;margin-top:13px}
+#묻기단 .btn{flex:1 1 0;min-width:0;text-align:center}
+/* ⭐ 「아니요」는 가라앉힌 빛깔 — 「네」가 할 일이고 이쪽은 물러나는 길이다 */
+.btn.아니요{background:linear-gradient(#f0e4c6,#ddc99c);color:#6b552a;
+  box-shadow:0 3px 0 #bda271, 0 5px 9px rgba(24,40,12,.2)}
+.btn.아니요:active{transform:translateY(2px);box-shadow:0 1px 0 #bda271}
 
 /* ── 씨앗 고르는 창 — 열린 작물이 둘 이상일 때만 뜬다 ── */
 #씨앗칸{display:flex;gap:9px;flex-wrap:wrap}

@@ -926,17 +926,28 @@ window.점검하기 = async function(){
        기본크기에서는 논또는 밭안에 있게 하자」** 하셨다. 마름모의 높이 y 에서
        폭은 `칸가로 × (1 - |y-칸세로/2| / (칸세로/2))` 다. 말풍선의 위와 아래
        **둘 다** 그 폭 안에 들어야 참으로 논 안이다. */
-    var 마름폭 = function(y){
-      return 칸가로 * (1 - Math.abs(y - 칸세로/2) / (칸세로/2));
-    };
-    var 위 = 말자리, 아래 = 위 + 큰쪽높이;
-    var 안 = (위 >= 0 && 아래 <= 칸세로 &&
-              마름폭(위) >= 큰쪽 && 마름폭(아래) >= 큰쪽);
-    if(!안) 틀림2.push("\uB17C \uBC16\uC73C\uB85C \uB098\uAC04\uB2E4");
+    /* ⚠⚠⚠ **말풍선은 작물 바로 위에 붙는다** (2026-12-27, 같은 날 두 번 바뀌었다).
+       한때 **논 안에 못박았다가**(`말자리 20`) 갓 심은 싹이 가려졌고,
+       **벼를 앞에 세웠더니** 대장님이 **「말풍선이 작물 뒤로 가니 보이지를
+       않는다」** 하셨다. 그래서 **「처음상태로 돌리는데 작물 바로 위에」** 로
+       정해졌다 — 자리는 작물 키에 매달리고, 띄움만 줄인다.
+       ⭐ 여기서는 **꼬리 끝과 작물 꼭대기 사이**를 잰다. 0~10px 이라야 한다. */
+    var 칸몸2 = 말.closest(".\uCE78");
+    var 풀2 = 칸몸2 ? 칸몸2.querySelector(".\uD480") : null;
+    var 사이 = null;
+    if(풀2 && 풀2.offsetWidth){
+      var 배2 = 칸몸2.offsetWidth / 칸가로;
+      var 꼬리끝 = 말.getBoundingClientRect().bottom + 6 * 배2;
+      사이 = Math.round((풀2.getBoundingClientRect().top - 꼬리끝) / 배2);
+      if(사이 < 0 || 사이 > 10) 틀림2.push("\uC791\uBB3C\uACFC \uC0AC\uC774 " + 사이 + "px");
+    }
+    var 안 = (틀림2.length === 0);
     return { 됨: 비 <= 60 && 안,
              값: "\uC790\uB77C\uB294 \uC911 " + Math.round(자란) + "px \u00b7 \uC775\uC740 \uB4A4 " +
                  Math.round(익은) + "px \u00b7 \uCE78\uC758 " + 비 + "% \u00b7 " +
-                 (안 ? "\uB17C \uC548\uC5D0 \uB4E0\uB2E4" : 틀림2.join(" \u00b7 ")) };
+                 (안 ? (사이 === null ? "\uC2EC\uAE34 \uCE78\uC774 \uC5C6\uB2E4"
+                                     : "\uC791\uBB3C\uACFC \uC0AC\uC774 " + 사이 + "px")
+                     : 틀림2.join(" \u00b7 ")) };
   });
 
   /* 36. 퀘스트가 걸음마다 0에서 센다
@@ -950,6 +961,13 @@ window.점검하기 = async function(){
 
     /* ① 앞 걸음에서 잔뜩 해 두어도, 새 걸음은 0에서 시작한다 */
     S.끌심음 = 9; S.끌거둠 = 9; S.거둔수 = 9; S.보낸셈 = 9;
+    /* ⚠ 「모으기」 걸음의 품목을 **앞 걸음에서 이미 다 모은 셈** 친다 —
+       대장님이 **「창고에 10개가 있다고 끝을 내면 되나?」** 하신 자리다. */
+    var 옛창고 = JSON.stringify(S.창고);
+    퀘스트정의.forEach(function(d){
+      if(d.할일.종류 === "\uBAA8\uC73C\uAE30")
+        S.창고[d.할일.품목] = (d.할일.수 || 1) * 2;
+    });
     S.해봤다 = { \uAC70\uB4E4\uAE30:true, \uCC3D\uACE0:true, \uC62E\uAE40:true, \uC9C0\uB3C4:true };
     var 센다 = 0, 바로끝난것 = [];
     for(var i = 0; i < 퀘스트정의.length; i++){
@@ -957,7 +975,7 @@ window.점검하기 = async function(){
       var q = 이번퀘스트();
       if(!q) break;
       var 종 = q.할일.종류;
-      if(쌓이는셈(종) || 가장큰셈(종) || 종 === "\uD574\uBCF4\uAE30"){
+      if(쌓이는셈(종) || 가장큰셈(종) || 바닥따라가는셈(종) || 종 === "\uD574\uBCF4\uAE30"){
         센다++;
         if(퀘스트됐나(q)) 바로끝난것.push((i+1) + "\uBC88");
       }
@@ -999,28 +1017,48 @@ window.점검하기 = async function(){
       else 잰것.push((m+1) + "\uBC88 " + 목2 + "\uCE78 \uB05D");
     }
 
+    /* ④ ⚠⚠ **「모으기」가 창고가 줄어도 막히지 않는지** (2026-12-27).
+       바닥만 빼면 창고를 다 팔았을 때 다시 모아도 0 이라 막힌다.
+       바닥이 따라 내려가야 **그 뒤로 더 모은 만큼**이 된다. */
+    for(var g = 0; g < 퀘스트정의.length; g++){
+      if(퀘스트정의[g].할일.종류 !== "\uBAA8\uC73C\uAE30") continue;
+      var 품 = 퀘스트정의[g].할일.품목, 몇 = 퀘스트정의[g].할일.수 || 1;
+      S.창고[품] = 몇;              /* 앞 걸음에서 이미 다 모아 둔 셈 */
+      S.퀘스트 = g; 퀘바닥잡기();
+      var q4 = 이번퀘스트();
+      if(퀘스트지금(q4) !== 0){ 틀림.push((g+1) + "\uBC88\uC774 0\uC5D0\uC11C \uC548 \uC2DC\uC791"); break; }
+      S.창고[품] = 0;               /* 다 팔았다 */
+      퀘스트지금(q4);                /* 바닥이 따라 내려간다 */
+      S.창고[품] = 몇;              /* 다시 다 모았다 */
+      if(!퀘스트됐나(q4)) 틀림.push((g+1) + "\uBC88\uC774 \uB2E4 \uBAA8\uC558\uB294\uB370 \uC548 \uB05D\uB09C\uB2E4");
+      else 잰것.push((g+1) + "\uBC88 \uBAA8\uC73C\uAE30 " + 몇 + "\uAC1C \uB05D");
+      break;                        /* 하나만 재면 된다 — 길은 같다 */
+    }
+
     /* 되돌린다 */
+    S.창고 = JSON.parse(옛창고);
     S.퀘스트 = 옛.퀘; S.퀘바닥 = 옛.바닥; S.끌심음 = 옛.끌; S.끌거둠 = 옛.끌거;
     S.거둔수 = 옛.거둔; S.보낸셈 = 옛.보낸; S.해봤다 = JSON.parse(옛.해);
     return { 됨: 틀림.length === 0,
              값: 틀림.length ? 틀림.join(" \u00b7 ") : 잰것.join(" \u00b7 ") };
   });
 
-  /* 37. 작물이 말풍선 앞에 선다
-     ⚠⚠ 2026-12-27에 말풍선을 논 안으로 내렸더니 **갓 심은 벼가 통째로 가렸다.**
-        대장님이 갈래에서 **「ㄱ」**(벼를 말풍선 앞에 세운다)을 고르셨다.
-     ⭐ 쌓는 차례가 뒤집히면 다시 벼가 숨는다 — 여기서 걸린다. */
-  잰다("\uC791\uBB3C\uC774 \uB9D0\uD48D\uC120 \uC55E\uC5D0 \uC120\uB2E4", function(){
+  /* 37. 말풍선이 작물 앞에 선다
+     ⚠⚠⚠ 2026-12-27에 한 번 거꾸로 했다가 되돌렸다. 말풍선을 논 안에 넣느라
+        벼가 가려지자 `z-index:10` 으로 벼를 앞에 세웠는데, 대장님이
+        **「말풍선이 작물 뒤로 가니 보이지를 않는다」** 하셨다.
+     ⭐ **남은 시간을 못 보면 말풍선이 있을 까닭이 없다** — 말풍선이 늘 앞이다. */
+  잰다("\uB9D0\uD48D\uC120\uC774 \uC791\uBB3C \uC55E\uC5D0 \uC120\uB2E4", function(){
     var 풀 = document.querySelector(".\uCE78 .\uD480");
     var 말 = document.querySelector(".\uCE78 .\uB9D0");
     if(!풀 || !말) return { 됨:false, 값:"\uCE78\uC5D0 \uC791\uBB3C\uC774 \uC5C6\uB2E4" };
-    var ㅍ = parseInt(getComputedStyle(풀).zIndex, 10);
+    var ㅍ = getComputedStyle(풀).zIndex;
     var ㅁ = parseInt(getComputedStyle(말).zIndex, 10);
-    if(isNaN(ㅍ) || isNaN(ㅁ))
-      return { 됨:false, 값:"\uCC28\uB840\uAC00 \uC548 \uB9E4\uACA8\uC84C\uB2E4 \u2014 " + getComputedStyle(풀).zIndex + " / " + getComputedStyle(말).zIndex };
-    return { 됨: ㅍ > ㅁ,
-             값: "\uC791\uBB3C " + ㅍ + " \u00b7 \uB9D0\uD48D\uC120 " + ㅁ +
-                 (ㅍ > ㅁ ? " \u2014 \uC791\uBB3C\uC774 \uC55E" : " \u2014 \uB9D0\uD48D\uC120\uC774 \uC55E") };
+    var 풀수 = (ㅍ === "auto") ? 0 : parseInt(ㅍ, 10);
+    if(isNaN(ㅁ)) return { 됨:false, 값:"\uB9D0\uD48D\uC120\uC5D0 \uCC28\uB840\uAC00 \uC5C6\uB2E4" };
+    return { 됨: ㅁ > 풀수,
+             값: "\uB9D0\uD48D\uC120 " + ㅁ + " \u00b7 \uC791\uBB3C " + ㅍ +
+                 (ㅁ > 풀수 ? " \u2014 \uB9D0\uD48D\uC120\uC774 \uC55E" : " \u2014 \uC791\uBB3C\uC774 \uC55E") };
   });
 
   /* 38. 손가락으로 누를 것이 손가락보다 작지 않다
@@ -1052,6 +1090,58 @@ window.점검하기 = async function(){
   });
 
   /* 39. 허물이 하나도 안 났다 */
+  /* 39. ⭐⭐⭐ 거름은 묻고 쓴다 (2026-12-27)
+     대장님이 **「왜 거름은 사용할것인지를 묻지를 않는구나?」** 하셨다.
+     거름 한 개가 상점에서 5,000푼인데 **잘못 누르면 그대로 나갔다.**
+     ⭐ 「아니요」면 하나도 안 줄고, 「네」라야 한 개가 나간다. */
+  잰다("\uAC70\uB984\uC740 \uBB3B\uACE0 \uC4F4\uB2E4", function(){
+    /* ⚠⚠ **스스로 심어서 잰다** (2026-12-27). 처음에는 자라는 칸을 찾기만
+       했는데, 아무것도 안 심은 판에서는 **거짓으로 틀렸다.**
+       그물이 거짓말하면 그물이 아니다 (7-5).
+       ⭐ 빈 논에 벼를 심어 재고, 다 재면 **그 칸을 처음대로 되돌린다.** */
+    var 번 = -1, 심었다 = false;
+    for(var i = 0; i < S.농지.length; i++){
+      if(S.농지[i] && S.농지[i].작물 && !농지익었나(S.농지[i])){ 번 = i; break; }
+    }
+    if(번 < 0){
+      for(var j = 0; j < S.농지.length; j++){
+        if(S.농지[j] && !S.농지[j].작물 && 칸열렸나(j)){ 번 = j; break; }
+      }
+      if(번 >= 0){
+        S.농지[번].작물 = "\uBCBC";
+        S.농지[번].심은때 = Date.now();
+        심었다 = true;
+        농지그리기();
+      }
+    }
+    if(번 < 0) return { 됨:false, 값:"\uBE48 \uB17C\uB3C4 \uC5C6\uB2E4" };
+    var 옛거름 = S.창고["\uAC70\uB984"] || 0;
+    S.창고["\uAC70\uB984"] = 3;
+    var 틀 = [];
+    거름눌림(번);
+    if(!$("#\uBB3B\uAE30\uB36E\uAC1C").classList.contains("\uC5F4\uB9BC")) 틀.push("\uBB3B\uB294 \uCC3D\uC774 \uC548 \uB72C\uB2E4");
+    /* 「아니요」 — 거름이 그대로여야 한다 */
+    묻기닫기();
+    if(S.창고["\uAC70\uB984"] !== 3) 틀.push("\uC544\uB2C8\uC694\uC778\uB370 \uAC70\uB984\uC774 \uC904\uC5C8\uB2E4");
+    /* 「네」 — 한 개가 나가고 그 칸이 익어야 한다 */
+    거름눌림(번); 묻기네();
+    if(S.창고["\uAC70\uB984"] !== 2) 틀.push("\uB124\uC778\uB370 \uAC70\uB984\uC774 " + S.창고["\uAC70\uB984"]);
+    if(!농지익었나(S.농지[번])) 틀.push("\uB124\uC778\uB370 \uC548 \uC775\uC5C8\uB2E4");
+    S.창고["\uAC70\uB984"] = 옛거름;
+    /* ⭐ 우리가 심은 칸이면 **처음대로 비운다** — 점검이 판을 바꾸면 안 된다 */
+    if(심었다){
+      delete S.농지[번].작물; delete S.농지[번].심은때;
+      delete S.농지[번].섬;  delete S.농지[번].거듦;
+      농지그리기();
+    }
+    return { 됨: 틀.length === 0,
+             값: 틀.length ? 틀.join(" \u00b7 ") : "\uC544\uB2C8\uC694\uB294 \uADF8\uB300\uB85C \u00B7 \uB124\uB77C\uC57C \uD55C \uAC1C \uB098\uAC10" };
+  });
+
+  /* ⚠⚠⚠ **40번이던 「씨 살 돈은 남겨 둔다」를 뺐다** (2026-12-27).
+     대장님이 하한선을 두자 하셔서 넣었다가, 곧이어 **「아니다 똘똘아
+     하한선을 두지 말자」** 하셔서 게임에서도 점검에서도 뺐다. */
+
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
     return { 됨: ㅎ.length === 0, 값: ㅎ.length ? ㅎ.join(" · ") : "없음" };

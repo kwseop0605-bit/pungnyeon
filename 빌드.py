@@ -17,6 +17,7 @@
 """
 import io
 import os
+import time
 import re
 import sys
 
@@ -164,8 +165,19 @@ if "</html>" not in 글:
 with io.open(결과파일, "w", encoding="utf-8", newline="") as f:
     f.write(글)
 
+# ⭐⭐⭐ **판 번호를 남긴다** (2026-12-27). 대장님이 **「새로고침이 되게」** 하셨다.
+# ⚠ GitHub Pages 가 html 을 **10분 동안 들고 있다**(`Cache-Control: max-age=600`).
+#    그 머리는 우리가 못 바꾸니, **주소를 달리해서** 새 판을 받게 하는 수밖에 없다.
+# ⭐ 그래서 빌드할 때마다 `판.txt` 에 **지금 시각**을 적어 둔다.
+#    `index.html` 이 그것을 읽어 `마을.html?v=<판번호>` 로 보낸다.
+#    판이 바뀌면 주소가 달라지므로 **늘 새것**을 받는다.
+판번호 = time.strftime("%Y%m%d-%H%M%S")
+with io.open("판.txt", "w", encoding="utf-8", newline="") as f:
+    f.write(판번호)
+
 바이트 = os.path.getsize(결과파일)
 print("")
 print("만들었습니다 — " + 결과파일)
 print("  조각 " + str(len(차례)) + "개 · 함수 " + str(len(있는함수)) + "개 · "
       + format(바이트, ",") + " 바이트")
+print("  판 " + 판번호)

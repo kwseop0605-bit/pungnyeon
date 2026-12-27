@@ -1,12 +1,43 @@
 <!DOCTYPE html>
-<!-- 주소를 짧게 하려고 둔 파일이다. 게임은 마을.html 에 있다. -->
+<!-- ⭐⭐⭐ 문지기 — 늘 새 판으로 보낸다 (2026-12-27).
+     대장님이 **「새로고침이 되게」** 하셨다.
+     ⚠ GitHub Pages 가 html 을 **10분 동안 들고 있어**, 새로고침을 해도
+        옛 판이 보였다. 그 머리(`Cache-Control: max-age=600`)는 못 바꾼다.
+     ⭐ 그래서 이 작은 파일이 `판.txt` 를 읽어 **그 번호를 주소에 붙여** 보낸다.
+        판이 바뀌면 주소가 달라지니 브라우저도 중계서버도 새것을 가져온다.
+     ⚠ 이 파일 자체도 캐시되지만 **안 바뀌므로** 괜찮다.
+     ⚠ `새로` 는 안 붙인다 — 저장판이 남아 **이어서** 하신다. -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>풍년마을 — 떡 팔아서 재벌 만들기</title>
-<meta http-equiv="refresh" content="0; url=마을.html">
+<style>
+html,body{margin:0;height:100%;background:#8fd35a;
+  font-family:"맑은 고딕","Malgun Gothic",sans-serif}
+#글{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  text-align:center;color:#3f5a22;font-size:15px;font-weight:800}
+</style>
 </head>
-<body style="font-family:sans-serif;padding:20px">
-게임으로 넘어갑니다 — <a href="마을.html">풍년마을</a>
+<body>
+<div id="글">풍년마을을 불러옵니다…</div>
+<script>
+(function(){
+  /* ⚠ 주소에 물음표 뒤가 있으면 그대로 넘긴다 — `?새로` 로 여실 때가 있다 */
+  var 뒤 = location.search.replace(/^\?/, "");
+  function 간다(판){
+    var 주소 = "마을.html?v=" + encodeURIComponent(판) + (뒤 ? "&" + 뒤 : "");
+    location.replace(주소);
+  }
+  /* ⭐ `판.txt` 를 **늘 새로** 읽는다 — 주소 뒤에 지금 시각을 붙여
+     중계서버가 들고 있던 옛것을 못 주게 한다. */
+  fetch("판.txt?" + Date.now(), { cache: "no-store" })
+    .then(function(r){ return r.ok ? r.text() : Promise.reject(); })
+    .then(function(s){ 간다(s.trim() || Date.now()); })
+    /* ⚠ 못 읽어도 게임은 열린다 — 그때는 지금 시각을 쓴다 */
+    .catch(function(){ 간다(String(Date.now())); });
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=마을.html"></noscript>
 </body>
 </html>
