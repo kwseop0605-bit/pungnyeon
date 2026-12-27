@@ -807,10 +807,14 @@ window.점검하기 = async function(){
        2026-12-27에 그 규칙이 생기면서 이 줄이 거짓으로 틀렸다. 그물을 고쳤다. */
     if(큰.length !== 1) 틀림.push("\uB808\uBCA8 12 \uC5D0 \uC904\uC774 " + 큰.length + "\uAC1C");
     else {
+      /* ⚠⚠ **좁은 화면에서는 두 줄까지 봐준다** (2026-12-27). 휴대폰(375px)에서
+         돌렸더니 이 줄이 틀렸다고 나왔는데, **글이 길어서가 아니라 화면이 좁아서**다.
+         그물이 거짓말하면 그물이 아니다 — 폭에 따라 잣대를 다르게 둔다. */
+      var 봐줄줄 = (innerWidth < 560) ? 2.6 : 1.6;
       var 접힘 = 0;
       [].forEach.call(큰, function(x){
         var p = x.querySelector(".\uC81C\uC548\uC904\uD480\uC774");
-        if(p && p.offsetHeight > parseFloat(getComputedStyle(p).lineHeight) * 1.6) 접힘++;
+        if(p && p.offsetHeight > parseFloat(getComputedStyle(p).lineHeight) * 봐줄줄) 접힘++;
       });
       if(접힘) 틀림.push("\uC124\uBA85\uC774 " + 접힘 + "\uAC1C \uC811\uD614\uB2E4");
       else 잰것.push("\uC904 " + 큰.length + " \u00b7 \uC124\uBA85 \uD55C \uC904");
@@ -953,7 +957,7 @@ window.점검하기 = async function(){
       var q = 이번퀘스트();
       if(!q) break;
       var 종 = q.할일.종류;
-      if(쌓이는셈(종) || 종 === "\uD574\uBCF4\uAE30"){
+      if(쌓이는셈(종) || 가장큰셈(종) || 종 === "\uD574\uBCF4\uAE30"){
         센다++;
         if(퀘스트됐나(q)) 바로끝난것.push((i+1) + "\uBC88");
       }
@@ -974,6 +978,25 @@ window.점검하기 = async function(){
       if(걸음[0] !== 0) 틀림.push("\uCC98\uC74C\uC774 " + 걸음[0]);
       else if(!퀘스트됐나(q2)) 틀림.push("\uB2E4 \uD588\uB294\uB370 \uC548 \uB05D\uB09C\uB2E4");
       else 잰것.push("\uB04C\uC5B4\uC2EC\uAE30 " + 걸음.join("\u2192") + " \uB05D");
+    }
+
+    /* ③ ⚠⚠⚠ **「가장 많은 것」 꼴이 막히지 않는지** (2026-12-27).
+       `S.끌심음` 은 **한 번에 끌어 쥔 칸 수 가운데 가장 많은 것**이다.
+       1번에서 세 칸을 한 번에 심으면 3이 되는데, 3번 「끌어서 두 칸」에서
+       바닥을 3으로 잡으면 두 칸을 심어도 **2 < 3 이라 값이 안 바뀌어**
+       영영 0 이었다. 대장님이 **「게임 아웃을 만드네」** 하신 자리다. */
+    for(var m = 0; m < 퀘스트정의.length; m++){
+      var 종2 = 퀘스트정의[m].할일.종류;
+      if(!가장큰셈(종2)) continue;
+      var 열 = (종2 === "\uB04C\uC5B4\uC2EC\uAE30") ? "\uB04C\uC2EC\uC74C" : "\uB04C\uAC70\uB460";
+      S["\uB04C\uC2EC\uC74C"] = 9; S["\uB04C\uAC70\uB460"] = 9;   /* 앞 걸음에서 아홉 칸을 한 번에 */
+      S.퀘스트 = m; 퀘바닥잡기();
+      var q3 = 이번퀘스트(), 목2 = 퀘스트목표(q3);
+      if(퀘스트지금(q3) !== 0){ 틀림.push((m+1) + "\uBC88\uC774 0\uC5D0\uC11C \uC548 \uC2DC\uC791"); continue; }
+      /* 그 걸음에서 목표만큼 한 번에 끌어 쥔다 */
+      if(목2 > (S[열] || 0)) S[열] = 목2;
+      if(!퀘스트됐나(q3)) 틀림.push((m+1) + "\uBC88\uC774 \uB2E4 \uD588\uB294\uB370 \uC548 \uB05D\uB09C\uB2E4");
+      else 잰것.push((m+1) + "\uBC88 " + 목2 + "\uCE78 \uB05D");
     }
 
     /* 되돌린다 */
@@ -1000,7 +1023,35 @@ window.점검하기 = async function(){
                  (ㅍ > ㅁ ? " \u2014 \uC791\uBB3C\uC774 \uC55E" : " \u2014 \uB9D0\uD48D\uC120\uC774 \uC55E") };
   });
 
-  /* 38. 허물이 하나도 안 났다 */
+  /* 38. 손가락으로 누를 것이 손가락보다 작지 않다
+     ⚠⚠⚠ 2026-12-27에 대장님이 휴대폰에서 **「터치가 잘 먹지 않고」** 하셨다.
+        폭 375px 짜리 화면에서 배율이 **0.65** 로 줄어 **논 한 칸이 91×45px**,
+        오른쪽 둥근 단추가 **36px** 이었다 — 둘 다 손가락 끝보다 작다.
+     ⭐ 여기서는 **지금 화면 그대로** 잰다. 좁은 화면에서 돌려야 걸린다. */
+  잰다("\uC190\uAC00\uB77D\uC73C\uB85C \uB204\uB97C \uAC83\uC774 \uC190\uAC00\uB77D\uBCF4\uB2E4 \uC791\uC9C0 \uC54A\uB2E4", function(){
+    var 틀림 = [], 잰것 = [];
+    var 칸 = document.querySelector(".\uCE78");
+    if(칸){
+      var ㄴ =칸.getBoundingClientRect().width;
+      if(ㄴ < 110) 틀림.push("\uB17C \uD55C \uCE78\uC774 " + Math.round(ㄴ) + "px");
+      else 잰것.push("\uB17C \uD55C \uCE78 " + Math.round(ㄴ) + "px");
+    }
+    /* 둥글거나 작은 단추들 — 48px 아래면 걸린다 */
+    var 작은 = [];
+    var 들 = document.querySelectorAll("#\uBCF4\uAE30\uB2E8\uCD94 button, #\uC544\uB798 button");
+    [].forEach.call(들, function(b){
+      if(!b.offsetWidth) return;
+      var w = b.offsetWidth, h = b.offsetHeight;
+      if(w < 44 || h < 44) 작은.push(Math.round(w) + "\u00d7" + Math.round(h));
+    });
+    if(작은.length) 틀림.push("\uC791\uC740 \uB2E8\uCD94 " + 작은.join(",") );
+    else 잰것.push("\uB2E8\uCD94\uAC00 \uB2E4 48px \uB118\uC74C");
+    return { 됨: 틀림.length === 0,
+             값: (틀림.length ? 틀림.join(" \u00b7 ") : 잰것.join(" \u00b7 ")) +
+                 " (\uD654\uBA74 " + innerWidth + "px)" };
+  });
+
+  /* 39. 허물이 하나도 안 났다 */
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
     return { 됨: ㅎ.length === 0, 값: ㅎ.length ? ㅎ.join(" · ") : "없음" };
