@@ -74,7 +74,14 @@ body{display:flex;justify-content:center;align-items:stretch}
       그러니 자리잡기는 `translate(-50%, -100%)` **한 줄로 끝난다.**
    ⚠⚠ **그림마다 재지 않는다.** 재는 셈은 그림이 늘 때마다 답이 달라져 또 어긋난다.
       기준은 **그림을 만들어 넣는 자리**에 있다 (`기획.md` 의 「🎯 화면의 기준」). */
-.칸 .풀{position:absolute;left:50%;top:50%;
+/* ⭐⭐⭐ **작물이 말풍선 앞에 선다** (2026-12-27).
+   말풍선을 논 안으로 내렸더니 **갓 심은 벼가 통째로 가렸다.** 대장님께
+   갈래를 드리니 **「ㄱ」**(벼를 말풍선 앞에 세운다)을 고르셨다.
+   ⚠ 자리를 옮겨서는 안 풀린다 — 재어 보니 싹이 칸 위 꼭지에서 **6~40px** 이고
+     말풍선이 **17px** 이라, 논 안(20~50) 어디에 두든 싹 범위 안에 들어간다.
+   ⭐ 그래서 **쌓는 차례**를 바꾼다. 말풍선이 9 이니 작물은 10 이다.
+   ⚠ 벼가 가늘어 글자를 줄기가 조금 지나가지만, 「1분」은 읽힌다. */
+.칸 .풀{position:absolute;left:50%;top:50%;z-index:10;
   transform:translate(-50%, calc(-100% + var(--작물내림))) scaleX(var(--뒤집, 1));
   /* ⚠⚠⚠ **커지는 중심도 뿌리에 둔다** (2026-12-25). `scale()` 은 `transform-origin`
      을 중심으로 커지는데, 기본값이 요소 **한가운데**다. 그래서 싹이 작을 때는 뿌리가
@@ -94,9 +101,14 @@ body{display:flex;justify-content:center;align-items:stretch}
    ⭐ `top:0` 은 마름모 **위 꼭지**다. 거기서 시작하면 말풍선이 그 논 안에 머문다. */
 .칸 .말{position:absolute;left:50%;top:0;transform:translateX(-50%);
   z-index:9;
-  display:none;align-items:center;gap:4px;white-space:nowrap;
+  /* ⚠⚠⚠ **말풍선을 25% 줄였다** (2026-12-27). 대장님이 **「말풍선이 너무 크다..
+     논 또는 밭을 너무 가린다」** 하셨다. 전에는 **100px 로 칸 가로(140px)의 71%** 를
+     덮었다 — 벼가 안 보일 만했다. 이제 **75px 쯤, 칸의 54%** 다.
+     ⭐ 줄인 자리는 다섯이다 — 그림 20→15 · 글 12→10.5 · 거름 단추 25→19 ·
+       패딩 · 사이. 한 군데만 줄이면 그 조각만 작아져 결이 깨진다. */
+  display:none;align-items:center;gap:3px;white-space:nowrap;
   background:var(--판);border:2px solid var(--테);border-radius:99px;
-  padding:3px 9px 3px 5px;box-shadow:0 3px 7px rgba(24,40,12,.3);
+  padding:2px 7px 2px 4px;box-shadow:0 2px 5px rgba(24,40,12,.28);
   /* ⚠⚠⚠ **말풍선은 눌림을 가로채면 안 된다** (2026-12-25). 대장님이 **「지금 거두기가
      표시된 벼때문에 그 위에 잇는 벼가 선택이 안된다. 꼭 거름을 눌러야 하는데 만약
      논에 작물을 심으려고 할때 문제가 된다」** 하셨다.
@@ -108,30 +120,30 @@ body{display:flex;justify-content:center;align-items:stretch}
      ⚠ 단추(`.거름단추`·`.돌리개`)만 따로 `pointer-events:auto` 로 되살린다. */
   pointer-events:none}
 .칸 .말.뜸{display:flex}
-.칸 .말::after{content:"";position:absolute;left:50%;bottom:-7px;
+.칸 .말::after{content:"";position:absolute;left:50%;bottom:-6px;
   width:0;height:0;transform:translateX(-50%);
-  border-left:6px solid transparent;border-right:6px solid transparent;
-  border-top:7px solid var(--테)}
-.칸 .말그림{width:20px;height:20px;display:block}
-.칸 .말글{font-size:12px;font-weight:800;color:var(--판글)}
+  border-left:5px solid transparent;border-right:5px solid transparent;
+  border-top:6px solid var(--테)}
+.칸 .말그림{width:15px;height:15px;display:block}
+.칸 .말글{font-size:10.5px;font-weight:800;color:var(--판글)}
 
 /* 거둘 때가 되면 금빛으로 바뀌고 둥실 떠오른다 — 어디를 누를지 한눈에 */
 .칸.익음 .말{background:var(--익음);border-color:#b8851a}
 .칸.익음 .말::after{border-top-color:#b8851a}
-.칸.익음 .말그림{width:26px;height:26px}
+.칸.익음 .말그림{width:20px;height:20px}
 
 /* 🌿 거름 단추 — 말풍선 오른쪽에 붙는다 (2026-12-25).
    ⚠ 거름이 있고 아직 안 익었을 때만 선다. 없으면 `display:none` 이라 평소 화면은 그대로다.
    ⚠⚠ 말풍선이 `pointer-events:none` 이므로 **단추만 되살린다** (2026-12-25).
       안 되살리면 눌리지 않는다.
    ⚠ 눌린 것이 농지판까지 가지 않게 **스크립트에서도 끊는다** — 안 끊으면 거들기가 함께 일어난다. */
-.칸 .거름단추{display:none;flex:0 0 auto;margin-left:3px;
-  width:25px;height:25px;padding:0;border-radius:50%;
+.칸 .거름단추{display:none;flex:0 0 auto;margin-left:2px;
+  width:19px;height:19px;padding:0;border-radius:50%;
   border:2px solid #7a5a2e;background:linear-gradient(#f3dfae,#d8b878);
   line-height:0;cursor:pointer;font-family:inherit;
   box-shadow:0 2px 0 #5e4420;overflow:hidden;pointer-events:auto}
 /* ⚠ 그림을 틀보다 조금 크게 담아 **더미가 꽉 차** 보이게 한다 — 작게 넣으면 점처럼 보인다 */
-.칸 .거름단추 img{width:23px;height:23px;object-fit:contain;display:block;
+.칸 .거름단추 img{width:17px;height:17px;object-fit:contain;display:block;
   margin:-1px auto 0;pointer-events:none}
 .칸 .거름단추:active{transform:translateY(1px);box-shadow:0 1px 0 #3c6f26}
 .칸.익음 .거름단추{display:none !important}
@@ -881,6 +893,13 @@ body{display:flex;justify-content:center;align-items:stretch}
   color:#6e7d5c;box-shadow:none}
 
 /* ⚠ 탭줄은 2026-12-27에 안 쓰게 되었다 — 되살릴 수 있게 꾸밈만 남긴다 */
+/* ⭐⭐ **못 사는 단추** (2026-12-27) — 지갑이 모자라면 잿빛으로 가라앉힌다.
+   ⚠ `disabled` 가 아니라 꾸밈만 바꾼다 — 눌러서 **얼마가 모자란지** 보셔야 한다.
+     그래서 `cursor` 도 그대로 두고, 눌리는 느낌(`:active`)도 남긴다. */
+.btn.못삼{background:#ddd0b4;border-color:#c6b795;color:#9c8e76;
+  box-shadow:0 3px 0 #bfae8c;text-shadow:none}
+.btn.못삼:active{transform:translateY(2px);box-shadow:0 1px 0 #bfae8c}
+
 .상점탭줄{display:flex;gap:7px;margin-bottom:11px}
 .상점탭{flex:1;padding:9px 4px;border-radius:13px;border:2px solid #e2d2ad;
   background:#f6ecd4;color:#9a8763;font-size:12.5px;font-weight:900;cursor:pointer;

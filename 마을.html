@@ -74,7 +74,14 @@ body{display:flex;justify-content:center;align-items:stretch}
       그러니 자리잡기는 `translate(-50%, -100%)` **한 줄로 끝난다.**
    ⚠⚠ **그림마다 재지 않는다.** 재는 셈은 그림이 늘 때마다 답이 달라져 또 어긋난다.
       기준은 **그림을 만들어 넣는 자리**에 있다 (`기획.md` 의 「🎯 화면의 기준」). */
-.칸 .풀{position:absolute;left:50%;top:50%;
+/* ⭐⭐⭐ **작물이 말풍선 앞에 선다** (2026-12-27).
+   말풍선을 논 안으로 내렸더니 **갓 심은 벼가 통째로 가렸다.** 대장님께
+   갈래를 드리니 **「ㄱ」**(벼를 말풍선 앞에 세운다)을 고르셨다.
+   ⚠ 자리를 옮겨서는 안 풀린다 — 재어 보니 싹이 칸 위 꼭지에서 **6~40px** 이고
+     말풍선이 **17px** 이라, 논 안(20~50) 어디에 두든 싹 범위 안에 들어간다.
+   ⭐ 그래서 **쌓는 차례**를 바꾼다. 말풍선이 9 이니 작물은 10 이다.
+   ⚠ 벼가 가늘어 글자를 줄기가 조금 지나가지만, 「1분」은 읽힌다. */
+.칸 .풀{position:absolute;left:50%;top:50%;z-index:10;
   transform:translate(-50%, calc(-100% + var(--작물내림))) scaleX(var(--뒤집, 1));
   /* ⚠⚠⚠ **커지는 중심도 뿌리에 둔다** (2026-12-25). `scale()` 은 `transform-origin`
      을 중심으로 커지는데, 기본값이 요소 **한가운데**다. 그래서 싹이 작을 때는 뿌리가
@@ -94,9 +101,14 @@ body{display:flex;justify-content:center;align-items:stretch}
    ⭐ `top:0` 은 마름모 **위 꼭지**다. 거기서 시작하면 말풍선이 그 논 안에 머문다. */
 .칸 .말{position:absolute;left:50%;top:0;transform:translateX(-50%);
   z-index:9;
-  display:none;align-items:center;gap:4px;white-space:nowrap;
+  /* ⚠⚠⚠ **말풍선을 25% 줄였다** (2026-12-27). 대장님이 **「말풍선이 너무 크다..
+     논 또는 밭을 너무 가린다」** 하셨다. 전에는 **100px 로 칸 가로(140px)의 71%** 를
+     덮었다 — 벼가 안 보일 만했다. 이제 **75px 쯤, 칸의 54%** 다.
+     ⭐ 줄인 자리는 다섯이다 — 그림 20→15 · 글 12→10.5 · 거름 단추 25→19 ·
+       패딩 · 사이. 한 군데만 줄이면 그 조각만 작아져 결이 깨진다. */
+  display:none;align-items:center;gap:3px;white-space:nowrap;
   background:var(--판);border:2px solid var(--테);border-radius:99px;
-  padding:3px 9px 3px 5px;box-shadow:0 3px 7px rgba(24,40,12,.3);
+  padding:2px 7px 2px 4px;box-shadow:0 2px 5px rgba(24,40,12,.28);
   /* ⚠⚠⚠ **말풍선은 눌림을 가로채면 안 된다** (2026-12-25). 대장님이 **「지금 거두기가
      표시된 벼때문에 그 위에 잇는 벼가 선택이 안된다. 꼭 거름을 눌러야 하는데 만약
      논에 작물을 심으려고 할때 문제가 된다」** 하셨다.
@@ -108,30 +120,30 @@ body{display:flex;justify-content:center;align-items:stretch}
      ⚠ 단추(`.거름단추`·`.돌리개`)만 따로 `pointer-events:auto` 로 되살린다. */
   pointer-events:none}
 .칸 .말.뜸{display:flex}
-.칸 .말::after{content:"";position:absolute;left:50%;bottom:-7px;
+.칸 .말::after{content:"";position:absolute;left:50%;bottom:-6px;
   width:0;height:0;transform:translateX(-50%);
-  border-left:6px solid transparent;border-right:6px solid transparent;
-  border-top:7px solid var(--테)}
-.칸 .말그림{width:20px;height:20px;display:block}
-.칸 .말글{font-size:12px;font-weight:800;color:var(--판글)}
+  border-left:5px solid transparent;border-right:5px solid transparent;
+  border-top:6px solid var(--테)}
+.칸 .말그림{width:15px;height:15px;display:block}
+.칸 .말글{font-size:10.5px;font-weight:800;color:var(--판글)}
 
 /* 거둘 때가 되면 금빛으로 바뀌고 둥실 떠오른다 — 어디를 누를지 한눈에 */
 .칸.익음 .말{background:var(--익음);border-color:#b8851a}
 .칸.익음 .말::after{border-top-color:#b8851a}
-.칸.익음 .말그림{width:26px;height:26px}
+.칸.익음 .말그림{width:20px;height:20px}
 
 /* 🌿 거름 단추 — 말풍선 오른쪽에 붙는다 (2026-12-25).
    ⚠ 거름이 있고 아직 안 익었을 때만 선다. 없으면 `display:none` 이라 평소 화면은 그대로다.
    ⚠⚠ 말풍선이 `pointer-events:none` 이므로 **단추만 되살린다** (2026-12-25).
       안 되살리면 눌리지 않는다.
    ⚠ 눌린 것이 농지판까지 가지 않게 **스크립트에서도 끊는다** — 안 끊으면 거들기가 함께 일어난다. */
-.칸 .거름단추{display:none;flex:0 0 auto;margin-left:3px;
-  width:25px;height:25px;padding:0;border-radius:50%;
+.칸 .거름단추{display:none;flex:0 0 auto;margin-left:2px;
+  width:19px;height:19px;padding:0;border-radius:50%;
   border:2px solid #7a5a2e;background:linear-gradient(#f3dfae,#d8b878);
   line-height:0;cursor:pointer;font-family:inherit;
   box-shadow:0 2px 0 #5e4420;overflow:hidden;pointer-events:auto}
 /* ⚠ 그림을 틀보다 조금 크게 담아 **더미가 꽉 차** 보이게 한다 — 작게 넣으면 점처럼 보인다 */
-.칸 .거름단추 img{width:23px;height:23px;object-fit:contain;display:block;
+.칸 .거름단추 img{width:17px;height:17px;object-fit:contain;display:block;
   margin:-1px auto 0;pointer-events:none}
 .칸 .거름단추:active{transform:translateY(1px);box-shadow:0 1px 0 #3c6f26}
 .칸.익음 .거름단추{display:none !important}
@@ -881,6 +893,13 @@ body{display:flex;justify-content:center;align-items:stretch}
   color:#6e7d5c;box-shadow:none}
 
 /* ⚠ 탭줄은 2026-12-27에 안 쓰게 되었다 — 되살릴 수 있게 꾸밈만 남긴다 */
+/* ⭐⭐ **못 사는 단추** (2026-12-27) — 지갑이 모자라면 잿빛으로 가라앉힌다.
+   ⚠ `disabled` 가 아니라 꾸밈만 바꾼다 — 눌러서 **얼마가 모자란지** 보셔야 한다.
+     그래서 `cursor` 도 그대로 두고, 눌리는 느낌(`:active`)도 남긴다. */
+.btn.못삼{background:#ddd0b4;border-color:#c6b795;color:#9c8e76;
+  box-shadow:0 3px 0 #bfae8c;text-shadow:none}
+.btn.못삼:active{transform:translateY(2px);box-shadow:0 1px 0 #bfae8c}
+
 .상점탭줄{display:flex;gap:7px;margin-bottom:11px}
 .상점탭{flex:1;padding:9px 4px;border-radius:13px;border:2px solid #e2d2ad;
   background:#f6ecd4;color:#9a8763;font-size:12.5px;font-weight:900;cursor:pointer;
@@ -2412,6 +2431,10 @@ function 길새로셈(){
    ⭐ 그래서 **칸 하나에 거름 하나**를 붙였다 — 논 수와 거름 수가 늘 같다.
    ⚠ 거름은 **창고를 차지하지 않는다.** 쌓여도 자리를 먹지 않고, 뒤에 나오는
       옥수수(2분)·감자(4분)는 자라는 때가 길어 그때 요긴하다. */
+/* ⭐ 말풍선이 앉는 자리 — 칸 위 꼭지에서 아래로 몇 px (2026-12-27).
+   ⚠ 20~23 사이라야 폭 80px 짜리 말풍선이 마름모 안에 든다. 까닭은 `06_농지.js` 에. */
+var 말자리 = 20;
+
 var 퀘스트정의 = [
   /* ── 하나. 심고 거두기 ───────────────────────────────── */
   /* ⚠⚠ **한 걸음이 한 가지만 시킨다** (2026-12-25). 대장님이
@@ -3604,6 +3627,9 @@ function 새상태(){
     자재: { 벽돌:0, 시멘트:0, 철근:0 },   // 🧱 증축 자재 — 특별주문으로만 들어온다
     퀘스트: 0,            // 🎯 지금 하고 있는 퀘스트가 몇 번째인가 (0부터, 다 끝나면 길이와 같다)
     옮기기알림: false,     // 「꾹 누르면 옮길 수 있습니다」를 한 번 알렸나
+    /* ⭐ 지금 걸음이 시작될 때의 셈 — 여기서부터 센다 (2026-12-27).
+       까닭은 `05_틱.js` 의 `퀘바닥잡기()` 주석에. */
+    퀘바닥: 0,
     /* 광고 — 2026-12-26. 언제 마지막으로 봤는지와 오늘 몇 번 봤는지를 담는다.
        날이 바뀌면 `오늘` 이 달라져 셈이 0으로 돌아간다. */
     광고: { 푼때:0, 마니때:0, 푼오늘:0, 마니오늘:0, 오늘:"", 전면들:[] },
@@ -3701,6 +3727,9 @@ function 불러오기(){
     if(typeof s.덤칸 !== "number") s.덤칸 = 0;
     if(typeof s.마니 !== "number") s.마니 = 0;
     /* 광고가 생기기 전 옛 저장판 (2026-12-26) */
+    /* ⚠ 옛 저장판에는 없다 — 0으로 둔다. 그러면 지금 걸음은 전처럼 세고,
+       **다음 걸음부터** 제대로 0에서 시작한다. */
+    if(typeof s.퀘바닥 !== "number") s.퀘바닥 = 0;
     if(!s.광고) s.광고 = { 푼때:0, 마니때:0, 푼오늘:0, 마니오늘:0, 오늘:"", 전면들:[] };
     if(!Array.isArray(s.광고.전면들)) s.광고.전면들 = [];
     if(!s.산것) s.산것 = { 전면제거:false, 보상제거:false };
@@ -3975,7 +4004,41 @@ function 해봤다(무엇){
 }
 function 해봤나(무엇){ return !!(S.해봤다 && S.해봤다[무엇]); }
 
+/* ⭐⭐⭐ **앞 걸음에서 한 일이 뒤 걸음을 미리 채우면 안 된다** (2026-12-27).
+   대장님이 **「1번퀘스트를 드래그로 심고 수확도 드래그로 하면 드래그 파종하고
+   드래그 수확 퀘스트가 자동으로 완료되어서 진행된다」** 하셨다.
+   ⚠ 까닭은 아래 셈이 **게임을 켠 뒤로 쌓인 수**(`S.끌심음` 같은 것)를
+      그대로 읽은 데 있었다. 1번을 끌어서 하면 그 수가 벌써 2가 되어,
+      3번 「끌어서 심으세요 2칸」이 뜨는 순간 이미 다 채워져 있었다.
+   ⭐ 그래서 **걸음이 시작될 때의 수를 `S.퀘바닥` 에 적어 두고,
+      그 뒤로 늘어난 만큼만 센다.**
+   ⚠ 이 넷만 쌓인다. 「심기」·「모으기」·「돈」 같은 것은 **지금 상태**를 보므로
+      빼면 안 된다 — 벼 세 칸은 지금 세 칸이어야 세 칸이다. */
+function 쌓이는셈(종){
+  return 종 === "거두기" || 종 === "끌어심기" ||
+         종 === "끌어거두기" || 종 === "주문";
+}
+/* 걸음이 바뀔 때 — 그 걸음의 셈을 0에서 다시 시작하게 한다 */
+function 퀘바닥잡기(){
+  var q = 이번퀘스트();
+  if(!q){ S.퀘바닥 = 0; return; }
+  var h = q.할일;
+  /* ⚠ 「해보기」는 수가 아니라 표시다 — **그 표시를 지워** 다시 하시게 한다.
+     앞 걸음에서 이미 창고를 열어 보셨어도, 그 걸음이 오면 다시 열어야 한다. */
+  if(h.종류 === "해보기"){
+    if(S.해봤다) delete S.해봤다[h.무엇];
+    S.퀘바닥 = 0;
+    return;
+  }
+  S.퀘바닥 = 쌓이는셈(h.종류) ? 퀘스트날값(q) : 0;
+}
 function 퀘스트지금(q){
+  var 값 = 퀘스트날값(q);
+  if(쌓이는셈(q.할일.종류)) return Math.max(0, 값 - (S.퀘바닥 || 0));
+  return 값;
+}
+/* 쌓인 그대로의 수 — 바닥을 빼기 전 */
+function 퀘스트날값(q){
   var h = q.할일;
   if(h.종류 === "심기"){
     return S.농지.filter(function(c){ return c.작물 === h.작물; }).length;
@@ -5047,10 +5110,20 @@ function 칸그리기(번){
   풀.style.setProperty("--뒤집", (칸.방향 === -1 ? -1 : 1));
   풀.style.transform = "translate(-50%, calc(-100% + var(--작물내림))) scaleX(var(--뒤집))";
 
-  /* ⚠ 말풍선을 못박힌 자리에 두면 **벼를 덮는다** (2026-12-22에 겪음).
-     벼는 칸 가운데에서 위로 자라므로, 풍선도 그 키만큼 올려 머리 위에 띄운다. */
+  /* ⚠⚠⚠ **말풍선은 그 논(밭) 안에 앉는다** (2026-12-27). 대장님이
+     **「현재 작물의 말풍선이 작물위로 너무 올라가 있다」** 하시고, 이어
+     **「말풍선이 기본크기에서는 논또는 밭안에 있게 하자」** 하셨다.
+     ⚠ **전에는 작물 키에 매달려 있었다** — `칸세로/2 - 키 - 26`. 그래서
+        벼가 자랄수록 더 올라갔고, 레벨 0 벼에서 벌써 `top:-36px` 이라
+        **말풍선이 통째로 칸 밖**에 떠 있었다 (마름모 위 꼭지보다 36px 위).
+     ⭐⭐ 이제 **작물 키와 상관없이 못박는다.** 마름모는 가로 140 · 세로 70 이고,
+        그 높이 y 에서 폭이 `140 × (1 - |y-35|/35)` 다. 말풍선이 80px 이니
+        **폭이 80 이상인 구간은 y 20~50 뿐**이고, 말풍선 높이 27 을 빼면
+        **top 20~23** 이 답이다. 그래서 `말자리` 를 20 으로 둔다.
+     ⚠ 자리를 바꿀 일이 생기면 `말자리` **하나만** 고친다 — 그래야
+        자라는 중과 익은 뒤가 어긋나지 않는다. */
   말.classList.add("뜸");
-  말.style.top = (칸세로/2 - 키 - 26).toFixed(0) + "px";
+  말.style.top = 말자리 + "px";
   el.querySelector(".말그림").src = 그림[품목맵[d.거둠품목].아이콘];
   /* ⚠ 시계가 선 칸도 **남은 시간을 그대로 적는다** (2026-12-25). 한때 「안 자람」이라고
      적었다가 대장님이 **「안자람 이렇게 있지 말고 1분인데 시간이 안가게 하라고」**
@@ -6741,6 +6814,10 @@ function 퀘스트받기(){
   if(주.칸) 덤칸주기(주.칸);   /* ⭐ 농지를 몇 칸 열어 드린다 (2026-12-25) */
   if(주.거름) 창고넣기("거름", 몫셈(주.거름));
   S.퀘스트++;
+  /* ⭐ **새 걸음의 셈을 0에서 시작시킨다** (2026-12-27) — 까닭은 `05_틱.js` 의
+     `퀘바닥잡기()` 주석에. 이 한 줄이 빠지면 앞 걸음에서 한 일이
+     다음 걸음을 미리 채운다. */
+  퀘바닥잡기();
   알림("\uD83C\uDF81 " + q.이름 + " — " + 퀘스트보상글(q), true);
   if(주.경험) 경험넣기(주.경험);
   저장(); 위그리기(); 건설그리기(); 창고그리기();
@@ -7061,6 +7138,20 @@ function 남은때글(밀리){
   return Math.floor(분 / 60) + "시간 " + (분 % 60) + "분";
 }
 
+/* ⭐⭐⭐ **못 사면 잿빛으로 보여 준다** (2026-12-27).
+   대장님이 상점 화면을 주셨는데, 지갑에 30푼뿐인데도 5,000푼짜리 거름 단추가
+   **초록으로 켜져** 있었다. 눌러야 「돈이 4,970푼 모자랍니다」가 떴다.
+   ⭐ 잘 나가는 게임은 **누르기 전에** 못 사는 것을 알려 준다.
+   ⚠ **`disabled` 는 안 쓴다** — 누를 수 없으면 **얼마가 모자란지도 못 본다.**
+     잿빛으로만 두고, 누르면 지금처럼 모자란 양을 알려 준다.
+   ⚠ 실제 돈으로 사는 것(마니 묶음 · 광고 제거)에는 안 건다 — 게임 지갑과 상관없다. */
+function 못삼(갈래, 값){
+  if(갈래 === "마니") return (S.마니 || 0) < 값;
+  return S.돈 < 값;
+}
+/* 단추에 붙일 글자 — 못 사면 `못삼` 이 붙는다 */
+function 못삼결(갈래, 값){ return 못삼(갈래, 값) ? " 못삼" : ""; }
+
 /* 살 것 — 거름 한 칸과 자재 넷을 3열 격자로 */
 function 상점살것그리기(칸){
   var 격 = document.createElement("div");
@@ -7075,8 +7166,10 @@ function 상점살것그리기(칸){
                         : '<div class="그림">' + 글속그림("거름") + '</div>') +
           '<div class="셈">창고에 ' + 거름셈 + '개</div>' +
           '<div class="단">' +
-            '<button class="btn 작은" type="button" data-ㄷ거름="1">' + 돈글(거름수치.살값) + '</button>' +
-            '<button class="btn 작은" type="button" data-ㅁ거름="1">' +
+            '<button class="btn 작은' + 못삼결("돈", 거름수치.살값) +
+              '" type="button" data-ㄷ거름="1">' + 돈글(거름수치.살값) + '</button>' +
+            '<button class="btn 작은' + 못삼결("마니", 거름수치.마니) +
+              '" type="button" data-ㅁ거름="1">' +
               마니알() + ' ' + 거름수치.마니 + ' · ' + 거름수치.마니개수 + '개</button>' +
           '</div></div>';
 
@@ -7087,8 +7180,10 @@ function 상점살것그리기(칸){
             '<div class="그림">' + d.아이 + '</div>' +
             '<div class="셈">가진 것 ' + (S.자재[d.id] || 0) + '개</div>' +
             '<div class="단">' +
-              '<button class="btn 작은" type="button" data-ㄷ자재="' + d.id + '">' + 돈글(d.값) + '</button>' +
-              '<button class="btn 작은" type="button" data-ㅁ자재="' + d.id + '">' +
+              '<button class="btn 작은' + 못삼결("돈", d.값) +
+                '" type="button" data-ㄷ자재="' + d.id + '">' + 돈글(d.값) + '</button>' +
+              '<button class="btn 작은' + 못삼결("마니", d.마니) +
+                '" type="button" data-ㅁ자재="' + d.id + '">' +
                 마니알() + ' ' + d.마니 + '</button>' +
             '</div></div>';
   });

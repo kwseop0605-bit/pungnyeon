@@ -843,7 +843,164 @@ window.점검하기 = async function(){
              값: 틀림.length ? 틀림.join(" \u00b7 ") : 잰것.join(" \u00b7 ") };
   });
 
-  /* 34. 허물이 하나도 안 났다 */
+  /* 34. 못 사는 단추는 잿빛이고, 지갑이 차면 켜진다
+     ⚠⚠ 2026-12-27에 대장님이 상점 그림을 주셨는데, 30푼뿐인데도 5,000푼짜리
+        단추가 **초록으로 켜져** 있었다. 눌러야 모자란 것을 알았다.
+     ⚠ **`disabled` 를 걸지 않는다** — 눌러서 얼마가 모자란지 보셔야 한다. */
+  잰다("\uBABB \uC0AC\uB294 \uB2E8\uCD94\uB294 \uC7BF\uBE5B\uC774\uACE0, \uC9C0\uAC11\uC774 \uCC28\uBA74 \uCF1C\uC9C4\uB2E4", function(){
+    var 옛 = { 돈:S.돈, 마니:S.마니 };
+    var 잰것 = [], 틀림 = [];
+    var 셈 = function(){
+      var 칸 = document.getElementById("\uC0C1\uC810\uCE78");
+      var 다 = 칸.querySelectorAll("button[data-\u3137\uAC70\uB984],button[data-\u3141\uAC70\uB984]," +
+                                  "button[data-\u3137\uC790\uC7AC],button[data-\u3141\uC790\uC7AC]");
+      var 못 = 0;
+      [].forEach.call(다, function(b){ if(b.classList.contains("\uBABB\uC0BC")) 못++; });
+      return { 모두: 다.length, 못: 못 };
+    };
+
+    S.돈 = 30; S.마니 = 0; 상점열기();
+    var 가난 = 셈();
+    if(가난.모두 === 0){ 상점닫기(); return { 됨:false, 값:"\uC0AC\uB294 \uB2E8\uCD94\uAC00 \uC5C6\uB2E4" }; }
+    if(가난.못 !== 가난.모두) 틀림.push("30\uD478\uC778\uB370 " + (가난.모두 - 가난.못) + "\uAC1C\uAC00 \uCF1C\uC838 \uC788\uB2E4");
+    else 잰것.push("\uAC00\uB09C\uD558\uBA74 " + 가난.모두 + "\uAC1C \uB2E4 \uC7BF\uBE5B");
+
+    S.돈 = 9999999; S.마니 = 99; 상점그리기();
+    var 부자 = 셈();
+    if(부자.못 !== 0) 틀림.push("\uB118\uCE58\uB294\uB370 " + 부자.못 + "\uAC1C\uAC00 \uC7BF\uBE5B");
+    else 잰것.push("\uB118\uCE58\uBA74 \uB2E4 \uCF1C\uC9D0");
+
+    /* ⚠ 실제 돈으로 사는 것(마니 묶음·광고 제거)에는 안 걸려야 한다 */
+    var 칸 = document.getElementById("\uC0C1\uC810\uCE78");
+    S.돈 = 0; S.마니 = 0; 상점그리기();
+    var 실 = 칸.querySelectorAll("button[data-\uBB36\uC74C].\uBABB\uC0BC,button[data-\u3131\uC81C\uAC70].\uBABB\uC0BC");
+    if(실.length) 틀림.push("\uC2E4\uC81C \uB3C8\uC9DC\uB9AC " + 실.length + "\uAC1C\uAC00 \uC7BF\uBE5B");
+    else 잰것.push("\uC2E4\uC81C \uB3C8\uC9DC\uB9AC\uB294 \uADF8\uB300\uB85C");
+
+    S.돈 = 옛.돈; S.마니 = 옛.마니; 상점닫기();
+    return { 됨: 틀림.length === 0,
+             값: 틀림.length ? 틀림.join(" \u00b7 ") : 잰것.join(" \u00b7 ") };
+  });
+
+  /* 35. 말풍선이 논밭을 너무 가리지 않는다
+     ⚠⚠ 2026-12-27에 대장님이 **「말풍선이 너무 크다.. 논 또는 밭을 너무 가린다」**
+        하셨다. 그때 100px 로 **칸 가로(140px)의 71%** 를 덮었다.
+     ⭐ **칸의 60% 를 넘으면 틀린 것으로 친다.** 글이 길어지거나 꾸밈을 손대다
+        다시 커지면 여기서 걸린다. */
+  잰다("\uB9D0\uD48D\uC120\uC774 \uB17C\uBC2D\uC744 \uB108\uBB34 \uAC00\uB9AC\uC9C0 \uC54A\uB294\uB2E4", function(){
+    var 말 = document.querySelector(".\uCE78 .\uB9D0");
+    if(!말) return { 됨:false, 값:"\uB9D0\uD48D\uC120\uC774 \uC5C6\uB2E4" };
+    var 칸몸 = 말.closest(".\uCE78");
+    var 옛뜸 = 말.classList.contains("\uB738");
+    var 옛익 = 칸몸.classList.contains("\uC775\uC74C");
+    var 옛글 = 말.querySelector(".\uB9D0\uAE00").textContent;
+    var 거름 = 말.querySelector(".\uAC70\uB984\uB2E8\uCD94");
+    var 옛거 = 거름 ? 거름.style.display : "";
+
+    말.classList.add("\uB738");
+    칸몸.classList.remove("\uC775\uC74C");
+    말.querySelector(".\uB9D0\uAE00").textContent = "10\uCD08";
+    if(거름) 거름.style.display = "flex";
+    var 자란 = 말.offsetWidth;
+
+    칸몸.classList.add("\uC775\uC74C");
+    if(거름) 거름.style.display = "none";
+    말.querySelector(".\uB9D0\uAE00").textContent = "\uAC70\uB450\uAE30";
+    var 익은 = 말.offsetWidth;
+
+    /* 되돌린다 */
+    if(!옛뜸) 말.classList.remove("\uB738");
+    if(!옛익) 칸몸.classList.remove("\uC775\uC74C");
+    말.querySelector(".\uB9D0\uAE00").textContent = 옛글;
+    if(거름) 거름.style.display = 옛거;
+
+    var 틀림2 = [];
+    var 큰쪽높이 = 말.offsetHeight;
+    var 큰쪽 = Math.max(자란, 익은);
+    var 비 = Math.round(큰쪽 / 칸가로 * 100);
+    /* ⭐⭐ **마름모 안에 드는지도 잰다** (2026-12-27). 대장님이 **「말풍선이
+       기본크기에서는 논또는 밭안에 있게 하자」** 하셨다. 마름모의 높이 y 에서
+       폭은 `칸가로 × (1 - |y-칸세로/2| / (칸세로/2))` 다. 말풍선의 위와 아래
+       **둘 다** 그 폭 안에 들어야 참으로 논 안이다. */
+    var 마름폭 = function(y){
+      return 칸가로 * (1 - Math.abs(y - 칸세로/2) / (칸세로/2));
+    };
+    var 위 = 말자리, 아래 = 위 + 큰쪽높이;
+    var 안 = (위 >= 0 && 아래 <= 칸세로 &&
+              마름폭(위) >= 큰쪽 && 마름폭(아래) >= 큰쪽);
+    if(!안) 틀림2.push("\uB17C \uBC16\uC73C\uB85C \uB098\uAC04\uB2E4");
+    return { 됨: 비 <= 60 && 안,
+             값: "\uC790\uB77C\uB294 \uC911 " + Math.round(자란) + "px \u00b7 \uC775\uC740 \uB4A4 " +
+                 Math.round(익은) + "px \u00b7 \uCE78\uC758 " + 비 + "% \u00b7 " +
+                 (안 ? "\uB17C \uC548\uC5D0 \uB4E0\uB2E4" : 틀림2.join(" \u00b7 ")) };
+  });
+
+  /* 36. 퀘스트가 걸음마다 0에서 센다
+     ⚠⚠⚠ 2026-12-27에 대장님이 **「1번퀘스트를 드래그로 심고 수확도 드래그로
+        하면 드래그 파종하고 드래그 수확 퀘스트가 자동으로 완료되어서 진행된다」**
+        하셨다. 셈이 **게임을 켠 뒤로 쌓인 수**를 그대로 읽은 탓이었다. */
+  잰다("\uD018\uC2A4\uD2B8\uAC00 \uAC78\uC74C\uB9C8\uB2E4 0\uC5D0\uC11C \uC13C\uB2E4", function(){
+    var 옛 = { 퀘:S.퀘스트, 바닥:S.퀘바닥, 끌:S.끌심음, 끌거:S.끌거둠,
+               거둔:S.거둔수, 보낸:S.보낸셈, 해:JSON.stringify(S.해봤다 || {}) };
+    var 잰것 = [], 틀림 = [];
+
+    /* ① 앞 걸음에서 잔뜩 해 두어도, 새 걸음은 0에서 시작한다 */
+    S.끌심음 = 9; S.끌거둠 = 9; S.거둔수 = 9; S.보낸셈 = 9;
+    S.해봤다 = { \uAC70\uB4E4\uAE30:true, \uCC3D\uACE0:true, \uC62E\uAE40:true, \uC9C0\uB3C4:true };
+    var 센다 = 0, 바로끝난것 = [];
+    for(var i = 0; i < 퀘스트정의.length; i++){
+      S.퀘스트 = i; 퀘바닥잡기();
+      var q = 이번퀘스트();
+      if(!q) break;
+      var 종 = q.할일.종류;
+      if(쌓이는셈(종) || 종 === "\uD574\uBCF4\uAE30"){
+        센다++;
+        if(퀘스트됐나(q)) 바로끝난것.push((i+1) + "\uBC88");
+      }
+    }
+    if(바로끝난것.length) 틀림.push(바로끝난것.join(",") + "\uC774 \uBC14\uB85C \uB05D\uB09C\uB2E4");
+    else 잰것.push("\uC313\uC774\uB294 \uAC78\uC74C " + 센다 + "\uAC1C\uAC00 0\uC5D0\uC11C \uC2DC\uC791");
+
+    /* ② 그 걸음에서 한 것은 제대로 센다 — 끌어심기 걸음을 찾아 올려 본다 */
+    var ㄱ = -1;
+    for(var j = 0; j < 퀘스트정의.length; j++){
+      if(퀘스트정의[j].할일.종류 === "\uB04C\uC5B4\uC2EC\uAE30"){ ㄱ = j; break; }
+    }
+    if(ㄱ >= 0){
+      S.퀘스트 = ㄱ; S.끌심음 = 9; 퀘바닥잡기();
+      var q2 = 이번퀘스트(), 목 = 퀘스트목표(q2);
+      var 걸음 = [퀘스트지금(q2)];
+      for(var k = 0; k < 목; k++){ S.끌심음++; 걸음.push(퀘스트지금(q2)); }
+      if(걸음[0] !== 0) 틀림.push("\uCC98\uC74C\uC774 " + 걸음[0]);
+      else if(!퀘스트됐나(q2)) 틀림.push("\uB2E4 \uD588\uB294\uB370 \uC548 \uB05D\uB09C\uB2E4");
+      else 잰것.push("\uB04C\uC5B4\uC2EC\uAE30 " + 걸음.join("\u2192") + " \uB05D");
+    }
+
+    /* 되돌린다 */
+    S.퀘스트 = 옛.퀘; S.퀘바닥 = 옛.바닥; S.끌심음 = 옛.끌; S.끌거둠 = 옛.끌거;
+    S.거둔수 = 옛.거둔; S.보낸셈 = 옛.보낸; S.해봤다 = JSON.parse(옛.해);
+    return { 됨: 틀림.length === 0,
+             값: 틀림.length ? 틀림.join(" \u00b7 ") : 잰것.join(" \u00b7 ") };
+  });
+
+  /* 37. 작물이 말풍선 앞에 선다
+     ⚠⚠ 2026-12-27에 말풍선을 논 안으로 내렸더니 **갓 심은 벼가 통째로 가렸다.**
+        대장님이 갈래에서 **「ㄱ」**(벼를 말풍선 앞에 세운다)을 고르셨다.
+     ⭐ 쌓는 차례가 뒤집히면 다시 벼가 숨는다 — 여기서 걸린다. */
+  잰다("\uC791\uBB3C\uC774 \uB9D0\uD48D\uC120 \uC55E\uC5D0 \uC120\uB2E4", function(){
+    var 풀 = document.querySelector(".\uCE78 .\uD480");
+    var 말 = document.querySelector(".\uCE78 .\uB9D0");
+    if(!풀 || !말) return { 됨:false, 값:"\uCE78\uC5D0 \uC791\uBB3C\uC774 \uC5C6\uB2E4" };
+    var ㅍ = parseInt(getComputedStyle(풀).zIndex, 10);
+    var ㅁ = parseInt(getComputedStyle(말).zIndex, 10);
+    if(isNaN(ㅍ) || isNaN(ㅁ))
+      return { 됨:false, 값:"\uCC28\uB840\uAC00 \uC548 \uB9E4\uACA8\uC84C\uB2E4 \u2014 " + getComputedStyle(풀).zIndex + " / " + getComputedStyle(말).zIndex };
+    return { 됨: ㅍ > ㅁ,
+             값: "\uC791\uBB3C " + ㅍ + " \u00b7 \uB9D0\uD48D\uC120 " + ㅁ +
+                 (ㅍ > ㅁ ? " \u2014 \uC791\uBB3C\uC774 \uC55E" : " \u2014 \uB9D0\uD48D\uC120\uC774 \uC55E") };
+  });
+
+  /* 38. 허물이 하나도 안 났다 */
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
     return { 됨: ㅎ.length === 0, 값: ㅎ.length ? ㅎ.join(" · ") : "없음" };
