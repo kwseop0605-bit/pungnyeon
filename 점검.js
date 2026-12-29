@@ -33,7 +33,17 @@ window.점검하기 = async function(){
 
   function 잰다(이름, 하기){
     try{
-      var r = hs(하기());
+      var 났 = 하기();
+      /* ⚠⚠⚠ **잰다() 에 기다리는 점검을 넣으면 그냥 통과했다** (2026-12-29).
+         내가 42·43·44번을 `async` 로 적어 `잰다()` 에 넣었더니, 돌려받은
+         것이 **Promise** 라 `!!r.됨` 이 늘 `false`... 가 아니라 `hs()` 가
+         `"됨" in r` 을 못 찾아 `{됨:!!r}` 로 바꿨고, Promise 는 참이라
+         **무엇을 재든 「됨」** 이 되었다. 일부러 깨뜨려 보니 그대로
+         「다 됨」이라 했다. **그물이 거짓말하면 그물이 아니다** (7-5).
+         ⭐ 기다려야 하는 것은 `잰다비()` 로 재야 한다. 여기서 막는다. */
+      if(났 && typeof 났.then === "function")
+        throw new Error("기다리는 점검은 잰다비() 로 재야 합니다");
+      var r = hs(났);
       잰것.push({ 것: 이름, 됨: !!r.됨, 잰값: r.값 });
     }catch(e){
       잰것.push({ 것: 이름, 됨: false, 잰값: "터짐 — " + e.message });
@@ -1220,16 +1230,42 @@ window.점검하기 = async function(){
      ⚠⚠⚠ **내 흉내가 `click` 을 안 쏘아서 끝까지 못 잡았다.** 여기서는
        반드시 **늦은 `click` 까지** 쏘아 잰다. 안 그러면 또 못 잡는다.
      ⭐ 열 덮개가 다 같은 위험이라 `바깥눌러닫기()` 한 길로 모았다. */
-  잰다("\uCC3D\uC744 \uB744\uC6B4 \uC190\uAC00\uB77D\uC774 \uCC3D\uC744 \uB2EB\uC9C0 \uC54A\uB294\uB2E4", async function(){
+  await 잰다비("\uCC3D\uC744 \uB744\uC6B4 \uC190\uAC00\uB77D\uC774 \uCC3D\uC744 \uB2EB\uC9C0 \uC54A\uB294\uB2E4", async function(){
     var 틀 = [];
     var 덮 = $("#\uC528\uC557\uB36E\uAC1C");
     var 판 = $("#\uB18D\uC9C0\uD310");
-    var 칸el = document.querySelector(".\uCE78");
+    /* ⚠⚠⚠ **산 칸이면서 빈 논을 집는다** (2026-12-29).
+       처음에는 `.칸` 의 **첫 번째**를 집었는데 그것이 **아직 안 산 칸**이라
+       창이 아예 안 떴고, 점검이 **거짓으로 틀렸다.** 게임은 멀쩡했다.
+       게다가 그때는 `잰다()` 가 async 를 그냥 통과시켜 **「다 됨」으로
+       덮여 있었다** — 구멍 둘이 겹쳐 아무것도 못 보고 있었다.
+       **그물이 거짓말하면 그물이 아니다** (7-5). */
+    /* ⚠⚠⚠ **덩이 자리가 아니라 `칸번찾기()` 가 잡는 자리를 쓴다** (2026-12-29).
+       처음에는 `.칸` 덩이의 한가운데를 눌렀는데, 재어 보니 덩이 아홉 군데가
+       **전부 `칸번찾기()` 와 한 칸씩 어긋나** 있었다. 그래서 창이 아예 안 떴고
+       점검이 **거짓으로 틀렸다.** 게임은 멀쩡했다 — 손가락은 `칸번찾기()` 가
+       아는 자리를 짚고, 눈에 보이는 논도 그 자리다.
+       ⭐ 그러니 여기서도 **게임이 실제로 받는 자리**를 써야 한다.
+       ⚠ 덩이 어긋남 자체는 따로 봐야 할 일이다. */
+    var 칸el = null, 잴x = 0, 잴y = 0;
+    var 칸들42 = document.querySelectorAll(".\uCE78");
+    for(var ㅋ42 = 0; ㅋ42 < 칸들42.length && !칸el; ㅋ42++){
+      var r42 = 칸들42[ㅋ42].getBoundingClientRect();
+      if(!r42.width) continue;
+      var 비들 = [0.5, 0.35, 0.65, 0.8];
+      for(var ㅎ = 0; ㅎ < 비들.length; ㅎ++){
+        var tx = Math.round(r42.left + r42.width / 2);
+        var ty = Math.round(r42.top + r42.height * 비들[ㅎ]);
+        var ㅂ42 = 칸번찾기(tx, ty);
+        if(ㅂ42 >= 0 && 칸샀나(ㅂ42) && S.농지[ㅂ42] && !S.농지[ㅂ42].작물){
+          칸el = 칸들42[ㅋ42]; 잴x = tx; 잴y = ty; break;
+        }
+      }
+    }
     if(!덮 || !판 || !칸el) return { 됨:false, 값:"\uC7B4 \uAC83\uC774 \uC5C6\uB2E4" };
     var 옛열림 = 덮.classList.contains("\uC5F4\uB9BC");
     씨앗닫기();
-    var b = 칸el.getBoundingClientRect();
-    var x = Math.round(b.left + b.width/2), y = Math.round(b.top + b.height/2);
+    var x = 잴x, y = 잴y;
     var 쏜다 = function(종){ 판.dispatchEvent(new PointerEvent(종,{
       pointerId:1, pointerType:"touch", clientX:x, clientY:y,
       bubbles:true, cancelable:true })); };
@@ -1248,14 +1284,24 @@ window.점검하기 = async function(){
        뜨지 않고 바로 작물이 선택된 상태가 된다」** 하셨다. **그 논만** 그랬다 —
        그 자리가 **씨앗 창의 「벼」 단추가 서는 자리와 겹쳤다.**
        ⭐ 같은 까닭이면 **안팎을 다 막아야** 한다. 여기서 그것을 잰다. */
+    /* ⚠⚠⚠ **단추도 「막 열린 그 순간」에 눌러야 잰다** (2026-12-29).
+       처음에는 위에서 300ms 를 기다린 **뒤에** 단추를 눌렀다. 그때는 이미
+       보호 시간(250ms)이 지나 **당연히 눌렸고**, 점검이 거짓으로 틀렸다.
+       ⭐ 실제 휴대폰은 늦은 `click` 이 **한 번** 온다 — 그것이 덮개 바깥에
+         떨어지든 창 안의 단추에 떨어지든. 그러니 **창을 새로 열어** 그
+         한 번을 단추 위에 떨어뜨려 잰다. */
+    씨앗닫기();
+    await new Promise(function(r){ setTimeout(r, 60); });
     var 쥔것 = 들고있는작물;
-    var 단 = 덮.querySelector("button, [data-id]");
+    씨앗열기(0);
+    await new Promise(function(r){ setTimeout(r, 45); });   /* 휴대폰의 그 틈 */
+    var 단 = 덮.querySelector(".씨앗") || 덮.querySelector("button, [data-id]");
     if(단){
       단.dispatchEvent(new MouseEvent("click",{
         clientX:0, clientY:0, bubbles:true, cancelable:true }));
       await new Promise(function(r){ setTimeout(r, 150); });
-      if(들고있는작물 !== 쥔것 || !덮.classList.contains("\uC5F4\uB9BC"))
-        틀.push("\uADF8 \uC190\uAC00\uB77D\uC774 \uCC3D \uC548\uC758 \uB2E8\uCD94\uB97C \uB20C\uB800\uB2E4");
+      if(들고있는작물 !== 쥔것 || !덮.classList.contains("열림"))
+        틀.push("그 손가락이 창 안의 단추를 눌렀다");
     }
     /* ⭐ 그러나 **나중에** 바깥을 누르면 닫혀야 한다 */
     덮.dataset.연때 = String(Date.now() - 5000);
@@ -1278,7 +1324,7 @@ window.점검하기 = async function(){
      ⭐ 그래서 `그림받고시작()` 이 다 받고 나서 시작한다. 여기서는
        **그 약속이 지켜지는지** 잰다. 하나라도 비면 그 자리가 빈 네모가 된다.
      ⭐ 글자로 박힌 것이 다시 늘면 html 이 또 무거워진 것이니 그것도 본다. */
-  잰다("\uADF8\uB9BC\uC774 \uB2E4 \uC640 \uC788\uB2E4", async function(){
+  await 잰다비("\uADF8\uB9BC\uC774 \uB2E4 \uC640 \uC788\uB2E4", async function(){
     var 열쇠 = Object.keys(그림);
     if(!열쇠.length) return { 됨:false, 값:"\uADF8\uB9BC\uD45C\uAC00 \uBE44\uC5C8\uB2E4" };
     var 안옴 = [], 글자박힘 = [];
@@ -1298,6 +1344,43 @@ window.점검하기 = async function(){
     return { 됨: 틀.length === 0,
              값: 틀.length ? 틀.join(" \u00b7 ")
                     : 열쇠.length + "\uC7A5 \uB2E4 \uC654\uB2E4 \u00B7 \uB2E4 \uB530\uB85C \uD30C\uC77C\uC774\uB2E4" };
+  });
+
+  /* 44. ⭐⭐⭐ 논을 눌러도 알림이 안 쌓인다 (2026-12-29)
+     ⚠⚠⚠ 대장님이 **「안내창이 너무 화면에 많이 뜬다. 논을 클릭해서 5곳을
+       심거나 수확하면 안내글로 화면이 꽉찬다.. 난 이런 게임은 처음본다」**
+       하셨다. 세어 보니 알림이 **2.5초** 남아 여섯 장이면 화면의 29%를 덮었다.
+     ⭐ 찾아본 것 (7-3) — **매번 나는 일**은 그 자리에서 솟고, **드문 일**만
+       화면 위 알림으로 띄운다. 그래서 `솟기()` 를 만들었다.
+     ⚠ 여기서는 **논을 여러 번 눌러도 알림이 안 쌓이는지** 잰다.
+       다시 알림으로 돌아가면 대장님이 또 같은 것을 보시게 된다. */
+  await 잰다비("논을 여러 번 눌러도 알림이 안 쌓인다", async function(){
+    var 산 = [];
+    for(var i = 0; i < S.농지.length; i++) if(칸샀나(i)) 산.push(i);
+    산 = 산.slice(0, 3);
+    if(!산.length) return { 됨:false, 값:"산 칸이 없다" };
+    var 옛쥠 = 들고있는작물, 옛칸 = 산.map(function(n){
+      return JSON.parse(JSON.stringify(S.농지[n] || null)); });
+    $("#알림칸").innerHTML = "";
+    document.querySelectorAll("#솟는칸 .솟").forEach(function(x){ x.remove(); });
+    들고있는작물 = 열린작물()[0].id;
+    산.forEach(function(n){ S.농지[n].작물 = null; 심기(n, true); });
+    들고있는작물 = null;
+    /* 대장님이 하신 그대로 — 여섯 번 톡톡 */
+    산.forEach(function(n){ 농지누름(n); 농지누름(n); });
+    await new Promise(function(r){ setTimeout(r, 120); });
+    var 쌓인알림 = $("#알림칸").children.length;
+    var 솟은것 = document.querySelectorAll("#솟는칸 .솟").length;
+    /* 되돌린다 */
+    산.forEach(function(n, i){ if(옛칸[i]) S.농지[n] = 옛칸[i]; 칸그리기(n); });
+    들고있는작물 = 옛쥠;
+    $("#알림칸").innerHTML = "";
+    var 틀 = [];
+    if(쌓인알림 > 1) 틀.push("알림이 " + 쌓인알림 + "장 쌓였다");
+    if(!솟은것) 틀.push("논 위에 아무것도 안 솟았다");
+    return { 됨: 틀.length === 0,
+             값: 틀.length ? 틀.join(" · ")
+                 : "여섯 번 눌러 알림 " + 쌓인알림 + "장 · 논 위에 " + 솟은것 + "개" };
   });
 
   잰다("콘솔에 허물이 안 났다", function(){

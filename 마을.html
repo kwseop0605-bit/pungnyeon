@@ -1304,6 +1304,35 @@ body{display:flex;justify-content:center;align-items:stretch}
   box-shadow:0 3px 0 #b07f08}
 #퀘받기:active{transform:translateY(2px);box-shadow:0 1px 0 #b07f08}
 
+/* ⭐⭐⭐ **솟는 글** (2026-12-29) — 대장님이 **「안내창이 너무 화면에 많이
+   뜬다. 논을 클릭해서 5곳을 심거나 수확하면 안내글로 화면이 꽉찬다..
+   난 이런 게임은 처음본다」** 하셨다. 세어 보니 알림을 부르는 자리가
+   **68군데**, 한 장이 **2.5초** 남아 다섯 장이면 **화면의 29%** 를 덮었다.
+   ⭐ 찾아본 것 (7-3) — 잘 나가는 게임은 **둘을 갈라 쓴다.** 거두기·심기처럼
+     **매번 나는 일**은 그 자리에서 솟았다 사라지고, 레벨업·잠금 해제처럼
+     **드문 일**만 화면 위 알림으로 띄운다. 팜빌도 2011년에 쏟아지던 팝업을
+     한데 묶어 줄였다.
+   ⭐ 그래서 논을 누를 때마다 나는 글은 **그 논 위에서** 솟는다. 다섯 칸을
+     눌러도 다섯 군데에서 따로 솟으니 **화면을 안 덮는다.**
+   ⚠ `pointer-events:none` — 솟는 글이 그 아래 논을 가리면 안 된다. */
+#솟는칸{position:absolute;inset:0;z-index:11;pointer-events:none;overflow:hidden}
+.솟{position:absolute;transform:translate(-50%,-100%);
+  display:flex;align-items:center;gap:4px;white-space:nowrap;
+  font-size:13px;font-weight:900;color:#fff6e2;
+  text-shadow:0 2px 0 #3a2a0c, 0 0 7px rgba(0,0,0,.55);
+  animation:솟음 1.5s ease-out forwards}
+.솟 img{width:17px;height:17px;object-fit:contain;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+/* ⭐ 좋은 일은 금빛, 안 되는 일은 가라앉힌 빛 — 한눈에 갈린다 */
+.솟.싫{color:#ffd9c2;font-size:12px}
+.솟.좋{color:#ffe489}
+@keyframes 솟음{
+  0%  {opacity:0;transform:translate(-50%,-70%) scale(.86)}
+  16% {opacity:1;transform:translate(-50%,-100%) scale(1)}
+  70% {opacity:1}
+  100%{opacity:0;transform:translate(-50%,-168%) scale(.97)}
+}
+
 #알림칸{position:absolute;left:0;right:0;top:94px;z-index:9;
   display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .알림{background:var(--판);border:2px solid var(--테);border-radius:18px;
@@ -1326,6 +1355,7 @@ body{display:flex;justify-content:center;align-items:stretch}
         저장돼 있어 거의 안 보인다** — 그것이 따로 뺀 까닭이다.
      ⭐ 찾아본 것 (7-4) — 빈 화면을 두지 않는다 · 얼마나 왔는지 아는
         일이면 **채워지는 띠**로 보여준다 · 게임은 제 빛깔로 만든다. -->
+<!-- ⭐ 솟는 글이 사는 자리 (2026-12-29) — 까닭은 `01_css.html` 에 -->
 <div id="첫화면">
   <!-- ⭐ 게임 그림 한 장을 먼저 받아 여기 세운다 — 빈 화면을 보여주지
        않는다는 것이 찾아본 것의 첫째였다 (7-4). 한 장이라 금방 온다. -->
@@ -1527,6 +1557,10 @@ body{display:flex;justify-content:center;align-items:stretch}
           짚었다. 그래서 **진짜 손가락이 무엇을 하는지** 화면에 찍는다.
        ⭐ 대장님이 그 주소로 들어가 눌러 보시고 **그림 한 장**만 주시면 된다. -->
   <div id="터치기록"></div>
+
+  <!-- ⭐⭐⭐ 솟는 글 — 논을 누를 때마다 나는 글은 그 논 위에서 솟는다.
+       까닭은 `01_css.html` 의 「솟는 글」에 적었다. -->
+  <div id="솟는칸"></div>
 
   <div id="묻기덮개">
     <div id="묻기판">
@@ -5222,7 +5256,7 @@ function 건물끌기달기(el, b){
     var 집 = 집기; 집기 = null;
     if(!집.집혔나) return;
     el.classList.remove("집힘");
-    해봤다("\uC625\uAE40");   /* ⭐ 건물을 옮겨 봤다 — 사용법 할 일이 본다 */
+    해봤다("옥김");   /* ⭐ 건물을 옮겨 봤다 — 사용법 할 일이 본다 */
     /* ⭐ 놓으면 **돌리개(↻)가 그 건물에 붙는다.** 빈 풀밭을 누르면 사라진다 (2026-12-22) */
     건물고름지우기();
     el.classList.add("고름");
@@ -5312,10 +5346,10 @@ function 칸땅이름(번){
    바닥 캔버스에서 빠진 자리를 이 그림이 메우므로, 땅과 벼가 **한 덩이로 들린다.** */
 function 집은땅넣기(번){
   var el = document.getElementById("농지" + 번);
-  if(!el || el.querySelector(".\uC9D1\uC740\uB545")) return;
+  if(!el || el.querySelector(".집은땅")) return;
   var 이름 = 칸땅이름(번), 꼴 = 땅꼴[이름] || 땅꼴[첫땅];
   var im = document.createElement("img");
-  im.className = "\uC9D1\uC740\uB545";
+  im.className = "집은땅";
   im.alt = "";
   im.src = 그림[꼴.열쇠];
   el.insertBefore(im, el.firstChild);
@@ -5323,7 +5357,7 @@ function 집은땅넣기(번){
 function 집은땅빼기(번){
   var el = document.getElementById("농지" + 번);
   if(!el) return;
-  var im = el.querySelector(".\uC9D1\uC740\uB545");
+  var im = el.querySelector(".집은땅");
   if(im) im.parentNode.removeChild(im);
 }
 
@@ -5343,7 +5377,7 @@ function 칸돌리기(번){
    ⭐ 창에 **남은 개수**를 함께 적는다 — 몇 개 남았는지 보고 정하신다. */
 function 거름눌림(번){
   if(!거름줄수있나(번)){
-    알림(글속그림("거름") + " 거름이 없습니다");
+    솟기(번, 글속그림("거름") + " 거름이 없습니다", "싫");
     return;
   }
   var 남은 = (S.창고 && S.창고["거름"]) || 0;
@@ -5363,9 +5397,7 @@ function 거름줌(번){
   저장();
   위그리기();
   농지그리기();                /* 거름이 떨어지면 다른 칸의 단추도 사라진다 */
-  알림(글속그림("거름") + " 거름을 주었습니다 — " +
-       (할일이막나("\uD0ED\uAC70\uB450\uAE30") ? "모두 익힌 뒤 <b>끌어서</b> 거두세요"
-                                                   : "눌러서 거두세요"), true);
+  솟기(번, 글속그림("거름") + " 다 익었습니다", "좋");
   if(typeof 퀘스트띠그리기 === "function") 퀘스트띠그리기();
 }
 
@@ -5373,15 +5405,15 @@ function 거름줌(번){
 function 농지누름(번){
   /* ⭐ 터치 기록 — 어디서 되돌아가는지 찍는다 (2026-12-29) */
   var ㄱ = (typeof 터치적기 === "function") ? 터치적기 : function(){};
-  if(!칸열렸나(번)){ ㄱ("  \u2716 \uC548 \uC0B0 \uCE78"); return; }
+  if(!칸열렸나(번)){ ㄱ("  \u2716 안 산 칸"); return; }
   var 칸 = S.농지[번];
-  ㄱ("  \uB18C\uC9C0\uB204\uB984 " + 번 + " \uC791\uBB3C=" + (칸 && 칸.작물 ? 칸.작물 : "-") +
-    " \uC775=" + (농지익었나(칸) ? "O" : "X") +
-    " \uC1E5=" + (들고있는작물 || "-") +
-    " \uB9C9\uD0ED\uC2EC=" + (할일이막나("\uD0ED\uC2EC\uAE30") ? "O" : "X"));
+  ㄱ("  놌지누름 " + 번 + " 작물=" + (칸 && 칸.작물 ? 칸.작물 : "-") +
+    " 익=" + (농지익었나(칸) ? "O" : "X") +
+    " 쇥=" + (들고있는작물 || "-") +
+    " 막탭심=" + (할일이막나("탭심기") ? "O" : "X"));
   if(농지익었나(칸)){
     /* ⚠ 끄는 걸음에서는 한 번 눌러서 거둘 수 없다 (03_정의.js 의 `막기`) */
-    if(할일이막나("\uD0ED\uAC70\uB450\uAE30")){
+    if(할일이막나("탭거두기")){
       알림(글속그림("끄는손") + " 지금은 <b>끌어서</b> 거두는 걸음입니다 — " +
            "익은 논을 누른 채 손을 떼지 말고 옆 칸으로 끄십시오");
       return;
@@ -5401,26 +5433,24 @@ function 농지누름(번){
           **이미 다 된 것**이 되어 저절로 보상이 떨어졌다.
        ⭐ `해봤다()` 는 **그 일이 실제로 일어났을 때만** 찍는다 — 눌러 봤다는 것과
           거들어졌다는 것은 다르다. 걸음이 보는 것은 **거들어졌는가**다. */
-    if(됐) 해봤다("\uAC70\uB4E4\uAE30");   /* ⭐ 사용법 할 일이 본다 */
+    if(됐) 해봤다("거들기");   /* ⭐ 사용법 할 일이 본다 */
     if(농지익었나(칸)){
-      알림(글속그림("거드는손") + " 다 자랐습니다 — " +
-           (할일이막나("\uD0ED\uAC70\uB450\uAE30") ? "모두 익힌 뒤 <b>끌어서</b> 거두세요"
-                                                       : "눌러서 거두세요"));
+      솟기(번, 글속그림("거드는손") + " 다 자랐습니다", "좋");
       return;
     }
-    if(칸.섬){ 알림("⏸ 아직 시간이 가지 않습니다 — 할 일 띠를 보십시오"); return; }
+    if(칸.섬){ 솟기(번, "아직 시간이 가지 않습니다", "싫"); return; }
     if(!됐){
-      알림(글속그림("거드는손") + " 더는 못 거듭니다 — " + 때글(농지남은초(칸)) + " 남았습니다" +
-           ((S.창고["거름"] || 0) > 0 ? " · " + 글속그림("거름") + " 거름을 주면 바로 익습니다" : ""));
+      솟기(번, 글속그림("거드는손") + " 더는 못 거듭니다 \u00b7 "
+             + 때글(농지남은초(칸)), "싫");
       return;
     }
-    알림(글속그림("거드는손") + " " + 때글(한번줄초(칸)) + " 줄였습니다 — " + 때글(농지남은초(칸)) + " 남음");
+    솟기(번, "\u2212" + 때글(한번줄초(칸)), "좋");
     return;
   }
   /* ⭐ 손에 씨앗을 쥐고 있으면 창을 안 띄우고 바로 심는다 (2026-12-25) */
   if(들고있는작물){
     /* ⚠ 끄는 걸음에서는 한 번 눌러서 심을 수 없다 (03_정의.js 의 `막기`) */
-    if(할일이막나("\uD0ED\uC2EC\uAE30")){
+    if(할일이막나("탭심기")){
       알림(글속그림("끄는손") + " 지금은 <b>끌어서</b> 심는 걸음입니다 — " +
            "빈 논을 누른 채 손을 떼지 말고 옆 칸으로 끄십시오");
       return;
@@ -5624,8 +5654,8 @@ function 도구숨기기(){
 /* 손에 쥔 씨앗을 내려놓는다 — 풀밭을 누르면 놓인다 */
 /* ⭐ 씨앗 고르는 창이 떠 있나 — 할 일의 「하는 법」이 걸음을 가릴 때 쓴다 */
 function 씨앗창떴나(){
-  var d = document.getElementById("\uC528\uC557\uB36E\uAC1C");
-  return !!(d && d.classList.contains("\uC5F4\uB9BC"));
+  var d = document.getElementById("씨앗덮개");
+  return !!(d && d.classList.contains("열림"));
 }
 
 function 씨앗놓기(){
@@ -5641,7 +5671,7 @@ function 도구따라(e){
      ⚠ `.칸` 은 `pointer-events:none` 이고 단추만 `auto` 라, 단추 위에서는
         `e.target` 이 그 단추다. 그것으로 가린다. */
   if(e.target && e.target.closest &&
-     e.target.closest(".\uAC70\uB984\uB2E8\uCD94, .\uB3CC\uB9AC\uAC1C")){
+     e.target.closest(".거름단추, .돌리개")){
     도구숨기기(); return;
   }
   /* ⚠ 끄는 동안에는 **처음 집은 일의 도구**를 그대로 쥐고 있는다 —
@@ -5693,7 +5723,7 @@ function 끌며하기(번){
     /* ⚠ 끄는 길도 같다 — 정말 거들어졌을 때만 적는다 (위와 한 쌍이다) */
     끌기.한칸[번] = true;
     var 됐 = 농지거들기(번); 칸그리기(번);
-    if(됐) 해봤다("\uAC70\uB4E4\uAE30");
+    if(됐) 해봤다("거들기");
   }
   /* ⭐ **한 번 끄는 동안 몇 칸을 했나** 를 적어 둔다 — 사용법 할 일이 센다.
      가장 많았던 수만 남긴다. 한 칸짜리가 뒤에 와도 지워지지 않게. */
@@ -5810,7 +5840,7 @@ function 지도그리기(){
 }
 
 function 지도열기(){
-  해봤다("\uC9C0\uB3C4");   /* ⭐ 지도를 열어 봤다 */
+  해봤다("지도");   /* ⭐ 지도를 열어 봤다 */
   지도열림 = true;
   var 판 = document.getElementById("지도판");
   if(판) 판.classList.add("열림");
@@ -5873,8 +5903,8 @@ function 끌기달기(){
     /* ⭐ 터치 기록 — 주소에 `터치보기` 가 있을 때만 (2026-12-29) */
     if(typeof 터치적기 === "function")
       터치적기("\u25BC " + e.pointerType + " (" + Math.round(e.clientX) + "," +
-               Math.round(e.clientY) + ") \uCE78=" + 칸번찾기(e.clientX, e.clientY) +
-               " \uC0B4=" + (칸샀나(칸번찾기(e.clientX, e.clientY)) ? "O" : "X"));
+               Math.round(e.clientY) + ") 칸=" + 칸번찾기(e.clientX, e.clientY) +
+               " 살=" + (칸샀나(칸번찾기(e.clientX, e.clientY)) ? "O" : "X"));
     도구따라(e);
     건물고름지우기();          /* 빈 풀밭이나 농지를 누르면 돌리개가 사라진다 */
     var 집은번 = 칸번찾기(e.clientX, e.clientY);
@@ -5903,8 +5933,8 @@ function 끌기달기(){
        ⚠ 토지·농지를 사는 ＋ 팻말은 제 `pointerdown` 에서 멈춰 세우므로 여기까지 안 온다. */
     if((집은번 < 0 || !칸샀나(집은번)) && !들고있는작물){
       if(typeof 터치적기 === "function")
-        터치적기("  \u2192 \uD480\uBC2D\uC73C\uB85C \uBD24\uB2E4 (\uCE78=" + 집은번 +
-                 " \uC0B0\uAC83=" + (집은번 >= 0 && 칸샀나(집은번) ? "O" : "X") + ")");
+        터치적기("  \u2192 풀밭으로 봤다 (칸=" + 집은번 +
+                 " 산것=" + (집은번 >= 0 && 칸샀나(집은번) ? "O" : "X") + ")");
       화면끌기 = { x:e.clientX, y:e.clientY, 본x:보기.x, 본y:보기.y, 움직임:false };
       농지판.setPointerCapture(e.pointerId);
       끌기 = null;
@@ -6049,10 +6079,10 @@ function 끌기달기(){
 
     var 눌림 = 눌렀나(d);        /* ⭐ 2026-12-29 — 까닭은 `눌렀나()` 위에 */
     if(typeof 터치적기 === "function")
-      터치적기("\u25B2 \uC6C0\uC9C1=" + (d.움직임 ? "O" : "X") +
-               " " + (Date.now() - (d.때 || 0)) + "ms \uB20C\uB9BC=" +
-               (눌림 ? "O" : "X") + " \uCE78=" + d.번 +
-               (d.칸집음 ? " \uC9D1\uC74C" : ""));
+      터치적기("\u25B2 움직=" + (d.움직임 ? "O" : "X") +
+               " " + (Date.now() - (d.때 || 0)) + "ms 눌림=" +
+               (눌림 ? "O" : "X") + " 칸=" + d.번 +
+               (d.칸집음 ? " 집음" : ""));
     if(눌림 && d.번 >= 0) 농지누름(d.번);
     /* ⭐ 농지 밖(풀밭)을 그냥 누르면 쥔 씨앗을 내려놓는다 */
     else if(눌림 && d.번 < 0) 씨앗놓기();
@@ -6425,7 +6455,7 @@ function 올리기(id){
        올림단(id) + "단계", true);
 }
 
-function 창고열기(){ 해봤다("\uCC3D\uACE0"); 창고그리기(); $("#창고덮개").classList.add("열림"); }
+function 창고열기(){ 해봤다("창고"); 창고그리기(); $("#창고덮개").classList.add("열림"); }
 function 창고닫기(){ $("#창고덮개").classList.remove("열림"); 전면띄우기(); }
 
 /* ⚠ 경험은 **안 준다.** 경험은 주문으로 보냈을 때만 붙는다 */
@@ -6718,11 +6748,11 @@ function 풀이글(q){
 function 과녁대상(){
   var q = 이번퀘스트();
   if(!q) return null;
-  var 띠 = document.getElementById("\uD018\uC2A4\uD2B8\uB760");
+  var 띠 = document.getElementById("퀘스트띠");
   var h = q.할일;
   var 떴 = function(id){
     var d = document.getElementById(id);
-    return !!(d && d.classList.contains("\uC5F4\uB9BC"));
+    return !!(d && d.classList.contains("열림"));
   };
   var 몸 = function(골){ return document.querySelector(골); };
   var 단추 = function(id){ return document.getElementById(id); };
@@ -6730,57 +6760,57 @@ function 과녁대상(){
   if(퀘스트됐나(q)) return 띠;              /* 다 했으면 받으라고 띠를 가리킨다 */
 
   /* ── 창이 떠 있으면 그 안 ── */
-  if(떴("\uC528\uC557\uB36E\uAC1C")){                     /* 무엇을 심을까요 */
+  if(떴("씨앗덮개")){                     /* 무엇을 심을까요 */
     /* ⚠⚠ **고를 것이 하나뿐이면 화살표를 숨긴다** (2026-12-26). 대장님이
        **「논을 누르면 작물의 종류가 나오는데 노란 삼각형이 왜 자리를 자꾸 이동하는거지」**
        하셨다. 재어보니 한 칸을 심는 사이에 **논 → 창 → 그 논 → 다음 논**으로 세 번 옮겼고,
        그 가운데 **논↔창 왕복은 알려주는 것이 없다** — 창에 벼 하나뿐이라 고를 것이 없다.
        ⭐ 작물이 **둘 이상** 열리면 어느 것인지 알려야 하니 그때는 창 안을 가리킨다. */
     if(h.종류 === "심기")
-      return (열린작물().length > 1) ? 몸('#\uC528\uC557\uCE78 .\uC528\uC557[data-id="' + h.작물 + '"]') : null;
+      return (열린작물().length > 1) ? 몸('#씨앗칸 .씨앗[data-id="' + h.작물 + '"]') : null;
     return null;
   }
-  if(떴("\uAC74\uC124\uB36E\uAC1C")){                      /* 건설 */
-    if(h.종류 === "짓기") return 몸('#\uAC74\uC124\uCE78 .\uAC74\uC124\uC904[data-b="' + h.시설 + '"] button');
-    if(h.종류 === "토지") return 몸('#\uAC74\uC124\uCE78 .\uB545\uC904');
-    if(h.종류 === "농지칸") return 몸('#\uAC74\uC124\uCE78 .\uB545\uC904:last-of-type');
+  if(떴("건설덮개")){                      /* 건설 */
+    if(h.종류 === "짓기") return 몸('#건설칸 .건설줄[data-b="' + h.시설 + '"] button');
+    if(h.종류 === "토지") return 몸('#건설칸 .땅줄');
+    if(h.종류 === "농지칸") return 몸('#건설칸 .땅줄:last-of-type');
     return null;
   }
-  if(떴("\uC5F0\uAD6C\uB36E\uAC1C"))                      /* 연구소 */
-    return (h.종류 === "연구") ? 몸('#\uC5F0\uAD6C\uCE78 .\uC5F0\uAD6C\uC904[data-q="' + h.연구 + '"] button') : null;
-  if(떴("\uB36E\uAC1C")){                                   /* 시설 창 */
-    if(h.종류 === "시설칸") return 몸('#\uCE78\uD310 .\uC77C\uCE78[data-\uC0B4="1"]');
+  if(떴("연구덮개"))                      /* 연구소 */
+    return (h.종류 === "연구") ? 몸('#연구칸 .연구줄[data-q="' + h.연구 + '"] button') : null;
+  if(떴("덮개")){                                   /* 시설 창 */
+    if(h.종류 === "시설칸") return 몸('#칸판 .일칸[data-살="1"]');
     return null;
   }
-  if(떴("\uCC3D\uACE0\uB36E\uAC1C") || 떴("\uB3C4\uC6C0\uB9D0\uB36E\uAC1C") ||
-     떴("\uC124\uC815\uB36E\uAC1C") || 떴("\uD018\uC2A4\uD2B8\uB36E\uAC1C") ||
-     떴("\uAD6C\uC5ED\uB36E\uAC1C")) return null;
+  if(떴("창고덮개") || 떴("도움말덮개") ||
+     떴("설정덮개") || 떴("퀘스트덮개") ||
+     떴("구역덮개")) return null;
 
   /* ── 창이 없으면 마을이나 아래 단추 ── */
   var 단 = function(id){ return document.getElementById(id); };
-  var 건 = function(시설){ return S.지음[시설] ? 단("\uAC74\uBB3C_" + 시설) : 단("\uAC74\uC124\uB2E8\uCD94"); };
+  var 건 = function(시설){ return S.지음[시설] ? 단("건물_" + 시설) : 단("건설단추"); };
   if(h.종류 === "심기"){
     if(들고있는작물) return 빈논하나();
     return 빈논하나();
   }
   if(h.종류 === "거두기" || h.종류 === "끌어거두기") return 익은논하나();
   if(h.종류 === "끌어심기") return 빈논하나();
-  if(h.종류 === "거들기" || (h.종류 === "해보기" && h.무엇 === "\uAC70\uB4E4\uAE30")) return 자라는논하나();
+  if(h.종류 === "거들기" || (h.종류 === "해보기" && h.무엇 === "거들기")) return 자라는논하나();
   if(h.종류 === "모으기"){
     var 법 = 품목만드는법(h.품목);
     if(법) return 건(법.공장);
     return 빈논하나() || 익은논하나();
   }
-  if(h.종류 === "짓기") return 단("\uAC74\uC124\uB2E8\uCD94");
-  if(h.종류 === "연구") return 건("\uC5F0\uAD6C\uC18C");
+  if(h.종류 === "짓기") return 단("건설단추");
+  if(h.종류 === "연구") return 건("연구소");
   if(h.종류 === "시설칸") return 건(h.시설);
-  if(h.종류 === "주문") return 단("\uC8FC\uBB38\uB2E8\uCD94");
-  if(h.종류 === "올리기") return 단("\uCC3D\uACE0\uB2E8\uCD94");
-  if(h.종류 === "토지" || h.종류 === "농지칸") return 단("\uAC74\uC124\uB2E8\uCD94");
+  if(h.종류 === "주문") return 단("주문단추");
+  if(h.종류 === "올리기") return 단("창고단추");
+  if(h.종류 === "토지" || h.종류 === "농지칸") return 단("건설단추");
   if(h.종류 === "해보기"){
-    if(h.무엇 === "\uCC3D\uACE0") return 단("\uCC3D\uACE0\uB2E8\uCD94");
-    if(h.무엇 === "\uC9C0\uB3C4") return 단("\uC9C0\uB3C4\uB2E8\uCD94");
-    if(h.무엇 === "\uC62E\uAE40") return 단("\uAC74\uBB3C_\uCC3D\uACE0");
+    if(h.무엇 === "창고") return 단("창고단추");
+    if(h.무엇 === "지도") return 단("지도단추");
+    if(h.무엇 === "옮김") return 단("건물_창고");
   }
   return null;
 }
@@ -6790,7 +6820,7 @@ function 논하나(걸러){
     if(!칸샀나(n)) continue;
     var 칸 = S.농지[n];
     if(!칸 || !걸러(칸)) continue;
-    var el = document.getElementById("\uB18D\uC9C0" + n);
+    var el = document.getElementById("농지" + n);
     if(el) return el;
   }
   return null;
@@ -6823,18 +6853,18 @@ function 품목만드는법(품){
 /* ⚠⚠ **화면 자리를 재는 함수다** — 빌드.py 의 「재도되는함수」에 적혀 있다.
    여기 말고 다른 데서 `getBoundingClientRect` 를 쓰면 빌드가 멈춘다. */
 function 과녁화살놓기(){
-  var 살 = document.getElementById("\uACFC\uB141\uD654\uC0B4");
+  var 살 = document.getElementById("과녁화살");
   if(!살) return;
   var el = 과녁대상();
-  if(!el){ 살.classList.remove("\uB738"); return; }
+  if(!el){ 살.classList.remove("뜸"); return; }
   /* ⚠⚠ **창이 떠 있으면 그 창 안을 가리킬 때만 세운다** (2026-12-26).
      상점을 열었더니 뒤쪽 논을 가리키던 화살이 **창 위에 떠서 타일을 가렸다.**
      씨앗 창 하나만 고치고 **같은 까닭의 다른 창들을 안 봤다** — 여기서 한꺼번에 막는다. */
-  var 열린창 = document.querySelector('[id$="\uB36E\uAC1C"].\uC5F4\uB9BC');
-  if(열린창 && !열린창.contains(el)){ 살.classList.remove("\uB738"); return; }
+  var 열린창 = document.querySelector('[id$="덮개"].열림');
+  if(열린창 && !열린창.contains(el)){ 살.classList.remove("뜸"); return; }
   var r = el.getBoundingClientRect();
-  var 틀 = document.getElementById("\uD2C0").getBoundingClientRect();
-  if(!r.width || r.bottom < 0 || r.top > 틀.height){ 살.classList.remove("\uB738"); return; }
+  var 틀 = document.getElementById("틀").getBoundingClientRect();
+  if(!r.width || r.bottom < 0 || r.top > 틀.height){ 살.classList.remove("뜸"); return; }
   /* ⚠⚠⚠ **논은 마름모라 덩이 위 테두리가 빈 풀밭이다** (2026-12-29).
      대장님이 갤럭시에서 **「화살표있는 논이 터치가 안된다」** 하시고 그림을
      주셨다. 재어 보니 화살표 끝이 **y 445**, 논 꼭지점이 **449**, 논 중심이
@@ -6846,12 +6876,12 @@ function 과녁화살놓기(){
      ⭐ 꼭대기와 중심 사이(**35%**)를 짚는다 — 거기면 마름모 폭이 넉넉하고,
        중심까지 내리는 것보다 **작물을 덜 가린다.**
      ⚠ 화살표는 `pointer-events:none` 이라 겹쳐도 누르는 것은 막지 않는다. */
-  var 마름모 = el.classList && el.classList.contains("\uCE78");
+  var 마름모 = el.classList && el.classList.contains("칸");
   살.style.left = (r.left - 틀.left + r.width / 2).toFixed(1) + "px";
   살.style.top  = 마름모
     ? (r.top - 틀.top + r.height * 0.35).toFixed(1) + "px"
     : (r.top - 틀.top - 4).toFixed(1) + "px";
-  살.classList.add("\uB738");
+  살.classList.add("뜸");
 }
 
 /* ⭐ 그 할 일이 무엇에 대한 것인가 — 띠 왼쪽에 세울 그림 (2026-12-25).
@@ -6866,25 +6896,25 @@ function 퀘스트그림(q){
   if(h.작물){ var c = 작물맵[h.작물]; if(c) return 품(c.거둠품목); }
   if(h.품목) return 품(h.품목);
   if(h.시설){ var b = 건물맵[h.시설]; if(b && 그림[b.그림]) return 그림[b.그림]; }
-  if(h.종류 === "연구"){ var r = 건물맵["\uC5F0\uAD6C\uC18C"]; if(r && 그림[r.그림]) return 그림[r.그림]; }
+  if(h.종류 === "연구"){ var r = 건물맵["연구소"]; if(r && 그림[r.그림]) return 그림[r.그림]; }
   /* ⭐⭐ 2026-12-26: **이미 있는 단추 그림을 돌려 쓴다** — 7-4.
      ⚠ 그림을 고르는 자리는 **여기 하나뿐이다.** `퀘스트쪽글()` 은 `textContent` 에
         들어가니 거기에 그림 주소를 돌려주면 **글자로 그대로 나온다** (겪음). */
-  if(h.종류 === "\uC8FC\uBB38" && 그림["주문아이콘"]) return 그림["주문아이콘"];
-  if(h.무엇 === "\uCC3D\uACE0" && 그림["창고아이콘"]) return 그림["창고아이콘"];
-  if((h.종류 === "\uC2DC\uC124\uCE78" || h.종류 === "\uC62C\uB9AC\uAE30") && 그림["건설아이콘"]) return 그림["건설아이콘"];
-  if(h.무엇 === "\uC9C0\uB3C4" && 그림["지도아이콘"]) return 그림["지도아이콘"];
-  if((h.종류 === "\uB04C\uC5B4\uC2EC\uAE30" || h.종류 === "\uB04C\uC5B4\uAC70\uB450\uAE30") && 그림["끄는손"]) return 그림["끄는손"];
-  if(h.무엇 === "\uC62E\uAE40" && 그림["집는손"]) return 그림["집는손"];
-  if(h.무엇 === "\uAC70\uB4E4\uAE30" && 그림["거드는손"]) return 그림["거드는손"];
+  if(h.종류 === "주문" && 그림["주문아이콘"]) return 그림["주문아이콘"];
+  if(h.무엇 === "창고" && 그림["창고아이콘"]) return 그림["창고아이콘"];
+  if((h.종류 === "시설칸" || h.종류 === "올리기") && 그림["건설아이콘"]) return 그림["건설아이콘"];
+  if(h.무엇 === "지도" && 그림["지도아이콘"]) return 그림["지도아이콘"];
+  if((h.종류 === "끌어심기" || h.종류 === "끌어거두기") && 그림["끄는손"]) return 그림["끄는손"];
+  if(h.무엇 === "옮김" && 그림["집는손"]) return 그림["집는손"];
+  if(h.무엇 === "거들기" && 그림["거드는손"]) return 그림["거드는손"];
   if(그림["과녁아이콘"]) return 그림["과녁아이콘"];   /* 그 밖은 다 과녁 */
   return null;
 }
 function 퀘스트쪽글(q){
   var h = q.할일;
-  if(h.종류 === "\uD1A0\uC9C0" || h.종류 === "\uB18D\uC9C0\uCE78") return "\u2795";
-  if(h.종류 === "\uC2DC\uC124\uCE78" || h.종류 === "\uC62C\uB9AC\uAE30") return "\u2699";
-  if(h.무엇 === "\uCC3D\uACE0") return "\uD83C\uDFE0";
+  if(h.종류 === "토지" || h.종류 === "농지칸") return "\u2795";
+  if(h.종류 === "시설칸" || h.종류 === "올리기") return "\u2699";
+  if(h.무엇 === "창고") return "\uD83C\uDFE0";
   return "\uD83C\uDFAF";
 }
 
@@ -6956,7 +6986,7 @@ function 몫셈(v){ return (typeof v === "function") ? v() : v; }
    되어 **깨진 그림 표시**가 뜼다. 이모지를 걸어낸 열한 군데가 다 여기를 거친다. */
 function 글속그림(열쇠){
   if(!그림[열쇠]) return "";
-  return '<img class="\uAE00\uC18D\uADF8\uB9BC" src="' + 그림[열쇠] + '" alt="">';
+  return '<img class="글속그림" src="' + 그림[열쇠] + '" alt="">';
 }
 
 function 퀘스트보상글(q){
@@ -6967,7 +6997,7 @@ function 퀘스트보상글(q){
      보상 글만 별로 남아 있었다 — 같은 것을 두 가지로 그리고 있었다. */
   if(주.경험) 조각.push(경험알() + " 경험 " + 주.경험);
   if(주.칸) 조각.push(글속그림("논칸") + " 농지 " + 주.칸 + "칸");
-  if(주.거름) 조각.push(글속그림("\uAC70\uB984") + " 거름 " + 몫셈(주.거름) + "개");
+  if(주.거름) 조각.push(글속그림("거름") + " 거름 " + 몫셈(주.거름) + "개");
   if(주.자재) 자재정의.forEach(function(d){
     if(주.자재[d.id] > 0) 조각.push(d.아이 + " " + d.이름 + " " + 주.자재[d.id] + "개");
   });
@@ -7205,18 +7235,18 @@ function 자재사기(id){
    ⚠ 흉내로 가려내려 하지 않는다. 이 기록이 그 자리를 알려준다. */
 /* ⚠ 주소는 **인코딩되어** 온다 — `%ED%84%B0…` 꼴이라 그대로는 못 찾는다 */
 var 터치보나 = (function(){
-  try{ return /(\?|&)\uD130\uCE58\uBCF4\uAE30(&|$)/.test(decodeURIComponent(location.search)); }
+  try{ return /(\?|&)터치보기(&|$)/.test(decodeURIComponent(location.search)); }
   catch(e){ return false; }
 })();
 var 터치줄 = [];
 function 터치적기(글){
   if(!터치보나) return;
-  var 칸 = document.getElementById("\uD130\uCE58\uAE30\uB85D");
+  var 칸 = document.getElementById("터치기록");
   if(!칸) return;
   터치줄.push(글);
   if(터치줄.length > 14) 터치줄.shift();
   칸.textContent = 터치줄.join("\n");
-  칸.classList.add("\uB738");
+  칸.classList.add("뜸");
 }
 
 /* ⭐⭐⭐ **덮개 바깥을 눌러 닫기** — 한 길로 모았다 (2026-12-29).
@@ -7259,8 +7289,36 @@ function 바깥눌러닫기(덮개id, 닫기){
   });
   /* 열릴 때를 적어 둔다 — `classList.add("열림")` 이 어디서 불리든 잡힌다 */
   new MutationObserver(function(){
-    if(덮.classList.contains("\uC5F4\uB9BC")) 덮.dataset.연때 = Date.now();
+    if(덮.classList.contains("열림")) 덮.dataset.연때 = Date.now();
   }).observe(덮, { attributes:true, attributeFilter:["class"] });
+}
+
+/* ⭐⭐⭐ **솟는 글** (2026-12-29). 대장님이 **「안내창이 너무 화면에 많이
+   뜬다. 논을 클릭해서 5곳을 심거나 수확하면 안내글로 화면이 꽉찬다..
+   난 이런 게임은 처음본다」** 하셨다.
+   ⚠ 세어 보니 알림을 부르는 자리가 **68군데**, 한 장이 **2.5초** 남았다.
+     논 여섯 칸을 톡톡 누르니 **같은 글 여섯 장**이 쌓여 화면의 29%를 덮었다.
+   ⭐ 찾아본 것 (7-3) — 잘 나가는 게임은 **매번 나는 일**은 그 자리에서
+     솟았다 사라지게 하고, **드문 일**만 화면 위 알림으로 띄운다.
+   ⭐ `솟기(번, 글, 꼴)` — `번` 이 가리키는 논 위에서 글이 솟는다.
+     `꼴` 은 "좋"(금빛) 또는 "싫"(가라앉힌 빛), 안 적으면 보통.
+   ⚠ 그 논이 화면에 없으면 **알림으로 돌린다** — 못 보시게 두지 않는다. */
+function 솟기(번, 글, 꼴){
+  var 칸 = document.getElementById("농지" + 번);
+  var 틀 = document.getElementById("틀");
+  var 칸집 = document.getElementById("솟는칸");
+  if(!칸 || !틀 || !칸집){ 알림(글); return; }
+  var r = 칸.getBoundingClientRect(), f = 틀.getBoundingClientRect();
+  if(!r.width){ 알림(글); return; }
+  var el = document.createElement("div");
+  el.className = "솟" + (꼴 ? " " + 꼴 : "");
+  /* ⚠ 여기 들어오는 글은 모두 코드가 만든 것이다 — 7절 알림과 같다 */
+  el.innerHTML = 글;
+  /* ⭐ 마름모 한가운데쯤에서 솟는다 — 꼭지점에서 솟으면 풀밭에서 뜬다 */
+  el.style.left = (r.left - f.left + r.width / 2).toFixed(1) + "px";
+  el.style.top  = (r.top - f.top + r.height * 0.42).toFixed(1) + "px";
+  칸집.appendChild(el);
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 1600);
 }
 
 var 묻기할일 = null;
@@ -8705,14 +8763,14 @@ function 씨앗그리기(){
 
 function 씨앗열기(){
   씨앗그리기();
-  $("#\uC528\uC557\uB36E\uAC1C").classList.add("\uC5F4\uB9BC");
+  $("#씨앗덮개").classList.add("열림");
   /* ⭐ 터치 기록 — 창이 정말 떴는지, 몇 가지가 들었는지 (2026-12-29) */
   if(typeof 터치적기 === "function"){
-    var ㄷ = $("#\uC528\uC557\uB36E\uAC1C");
-    터치적기("  \u2714 \uC528\uC557\uCC3D \uC5F4\uB9BC=" +
-             (ㄷ.classList.contains("\uC5F4\uB9BC") ? "O" : "X") +
-             " \uBCF4\uC784=" + (ㄷ.offsetWidth ? "O" : "X") +
-             " \uC791\uBB3C=" + 열린작물().length + "\uAC1C");
+    var ㄷ = $("#씨앗덮개");
+    터치적기("  \u2714 씨앗창 열림=" +
+             (ㄷ.classList.contains("열림") ? "O" : "X") +
+             " 보임=" + (ㄷ.offsetWidth ? "O" : "X") +
+             " 작물=" + 열린작물().length + "개");
   }
 }
 
@@ -9487,10 +9545,10 @@ function 시작(){
   /* ⭐ 묻는 창 — 「네」와 「아니요」, 그리고 덮개를 눌러도 닫힌다 (2026-12-27) */
   $("#묻기네").addEventListener("click", 묻기네);
   $("#묻기아니요").addEventListener("click", 묻기닫기);
-  바깥눌러닫기("\uBB3B\uAE30\uB36E\uAC1C", 묻기닫기);
+  바깥눌러닫기("묻기덮개", 묻기닫기);
   $("#상점단추").addEventListener("click", 상점열기);
   $("#상점닫기").addEventListener("click", 상점닫기);
-  바깥눌러닫기("\uC0C1\uC810\uB36E\uAC1C", 상점닫기);
+  바깥눌러닫기("상점덮개", 상점닫기);
   $("#창고단추").addEventListener("click", 창고열기);
   $("#창고닫기").addEventListener("click", 창고닫기);
   $("#도움말단추").addEventListener("click", 도움말열기);
@@ -9512,14 +9570,14 @@ function 시작(){
   });
   $("#건설닫기").addEventListener("click", 건설닫기);
   /* 덮개의 빈 자리를 눌러도 닫힌다 */
-  바깥눌러닫기("\uB36E\uAC1C", 주문닫기);
-  바깥눌러닫기("\uC528\uC557\uB36E\uAC1C", 씨앗닫기);
-  바깥눌러닫기("\uCC3D\uACE0\uB36E\uAC1C", 창고닫기);
-  바깥눌러닫기("\uB3C4\uC6C0\uB9D0\uB36E\uAC1C", 도움말닫기);
-  바깥눌러닫기("\uC124\uC815\uB36E\uAC1C", 설정닫기);
-  바깥눌러닫기("\uC5F0\uAD6C\uB36E\uAC1C", 시설닫기);
-  바깥눌러닫기("\uAD6C\uC5ED\uB36E\uAC1C", 구역닫기);
-  바깥눌러닫기("\uAC74\uC124\uB36E\uAC1C", 건설닫기);
+  바깥눌러닫기("덮개", 주문닫기);
+  바깥눌러닫기("씨앗덮개", 씨앗닫기);
+  바깥눌러닫기("창고덮개", 창고닫기);
+  바깥눌러닫기("도움말덮개", 도움말닫기);
+  바깥눌러닫기("설정덮개", 설정닫기);
+  바깥눌러닫기("연구덮개", 시설닫기);
+  바깥눌러닫기("구역덮개", 구역닫기);
+  바깥눌러닫기("건설덮개", 건설닫기);
   끌기달기();
 
   /* 🔍 확대·축소와 🗺 지도 (2026-12-25) */
@@ -9585,8 +9643,8 @@ function 그림받고시작(){
 
   /* ⭐ 창고 그림 한 장을 먼저 받아 세운다 — 빈 화면을 안 보여주려는 것이다.
      한 장이라 금방 오고, 안 와도 그 자리만 빈 채로 게임은 그대로 돈다. */
-  var 첫그 = document.getElementById("\uCCAB\uADF8\uB9BC");
-  if(첫그 && 그림["\uCC3D\uACE0"]) 첫그.src = 그림["\uCC3D\uACE0"];
+  var 첫그 = document.getElementById("첫그림");
+  if(첫그 && 그림["창고"]) 첫그.src = 그림["창고"];
 
   function 하나왔다(){
     온것++;

@@ -1304,6 +1304,35 @@ body{display:flex;justify-content:center;align-items:stretch}
   box-shadow:0 3px 0 #b07f08}
 #퀘받기:active{transform:translateY(2px);box-shadow:0 1px 0 #b07f08}
 
+/* ⭐⭐⭐ **솟는 글** (2026-12-29) — 대장님이 **「안내창이 너무 화면에 많이
+   뜬다. 논을 클릭해서 5곳을 심거나 수확하면 안내글로 화면이 꽉찬다..
+   난 이런 게임은 처음본다」** 하셨다. 세어 보니 알림을 부르는 자리가
+   **68군데**, 한 장이 **2.5초** 남아 다섯 장이면 **화면의 29%** 를 덮었다.
+   ⭐ 찾아본 것 (7-3) — 잘 나가는 게임은 **둘을 갈라 쓴다.** 거두기·심기처럼
+     **매번 나는 일**은 그 자리에서 솟았다 사라지고, 레벨업·잠금 해제처럼
+     **드문 일**만 화면 위 알림으로 띄운다. 팜빌도 2011년에 쏟아지던 팝업을
+     한데 묶어 줄였다.
+   ⭐ 그래서 논을 누를 때마다 나는 글은 **그 논 위에서** 솟는다. 다섯 칸을
+     눌러도 다섯 군데에서 따로 솟으니 **화면을 안 덮는다.**
+   ⚠ `pointer-events:none` — 솟는 글이 그 아래 논을 가리면 안 된다. */
+#솟는칸{position:absolute;inset:0;z-index:11;pointer-events:none;overflow:hidden}
+.솟{position:absolute;transform:translate(-50%,-100%);
+  display:flex;align-items:center;gap:4px;white-space:nowrap;
+  font-size:13px;font-weight:900;color:#fff6e2;
+  text-shadow:0 2px 0 #3a2a0c, 0 0 7px rgba(0,0,0,.55);
+  animation:솟음 1.5s ease-out forwards}
+.솟 img{width:17px;height:17px;object-fit:contain;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+/* ⭐ 좋은 일은 금빛, 안 되는 일은 가라앉힌 빛 — 한눈에 갈린다 */
+.솟.싫{color:#ffd9c2;font-size:12px}
+.솟.좋{color:#ffe489}
+@keyframes 솟음{
+  0%  {opacity:0;transform:translate(-50%,-70%) scale(.86)}
+  16% {opacity:1;transform:translate(-50%,-100%) scale(1)}
+  70% {opacity:1}
+  100%{opacity:0;transform:translate(-50%,-168%) scale(.97)}
+}
+
 #알림칸{position:absolute;left:0;right:0;top:94px;z-index:9;
   display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .알림{background:var(--판);border:2px solid var(--테);border-radius:18px;
