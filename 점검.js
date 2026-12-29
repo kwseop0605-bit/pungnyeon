@@ -1183,6 +1183,33 @@ window.점검하기 = async function(){
                       "ms \u00B7 \uAFB9\uC740 \uADF8\uB300\uB85C " + 꾹밀리초 + "ms" };
   });
 
+  /* 41. ⭐⭐⭐ 역삼각형이 짚는 자리가 그 논 안이다 (2026-12-29)
+     대장님이 갤럭시에서 **「화살표있는 논이 터치가 안된다」** 하셨다.
+     ⚠ 논 자체는 눌렸다 — **역삼각형이 짚는 자리**가 그 논이 아니었다.
+       재어 보니 역삼각형 끝이 논 중심에서 **34px 위**, 곧 마름모 꼭지점
+       바깥의 **빈 풀밭**이었다. 거기를 누르면 화면 끌기가 되어 아무 일도
+       안 일어난다.
+     ⚠⚠ 까닭은 **논이 마름모**인데 자리를 **네모 덩이의 위 테두리** 기준으로
+       잡았기 때문이다. 단추와 창 안 항목은 네모라 그대로 맞다.
+     ⭐ 여기서는 **역삼각형이 짚는 자리로 `칸번찾기()` 를 해서** 그것이
+       가리키려던 그 논인지 본다. */
+  잰다("\uC5ED\uC0BC\uAC01\uD615\uC774 \uC9DA\uB294 \uC790\uB9AC\uAC00 \uADF8 \uB17C \uC548\uC774\uB2E4", function(){
+    var 살 = document.getElementById("\uACFC\uB141\uD654\uC0B4");
+    if(!살 || !살.classList.contains("\uB738"))
+      return { 됨:true, 값:"\uC5ED\uC0BC\uAC01\uD615\uC774 \uC548 \uB5A0 \uC788\uB2E4" };
+    var 대상 = 과녁대상();
+    if(!대상 || !대상.id || 대상.id.indexOf("\uB18D\uC9C0") !== 0)
+      return { 됨:true, 값:"\uB17C\uC744 \uAC00\uB9AC\uD0A4\uACE0 \uC788\uC9C0 \uC54A\uB2E4" };
+    var 틀 = document.getElementById("\uD2C0").getBoundingClientRect();
+    var hx = parseFloat(살.style.left) + 틀.left;
+    var hy = parseFloat(살.style.top)  + 틀.top;
+    var 번 = 칸번찾기(hx, hy);
+    var 바란 = 대상.id.slice(2);
+    if(String(번) !== String(바란))
+      return { 됨:false, 값:"\uC9DA\uC740 \uCE78 " + 번 + " / \uAC00\uB9AC\uD0A8 \uCE78 " + 바란 };
+    return { 됨:true, 값:"\uC9DA\uC740 \uCE78 " + 번 + " \u2014 \uAC00\uB9AC\uD0A8 \uB17C\uACFC \uAC19\uB2E4" };
+  });
+
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
     return { 됨: ㅎ.length === 0, 값: ㅎ.length ? ㅎ.join(" · ") : "없음" };

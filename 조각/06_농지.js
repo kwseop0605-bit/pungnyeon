@@ -1433,6 +1433,11 @@ function 휠달기(){
 function 끌기달기(){
   휠달기();
   농지판.addEventListener("pointerdown", function(e){
+    /* ⭐ 터치 기록 — 주소에 `터치보기` 가 있을 때만 (2026-12-29) */
+    if(typeof 터치적기 === "function")
+      터치적기("\u25BC " + e.pointerType + " (" + Math.round(e.clientX) + "," +
+               Math.round(e.clientY) + ") \uCE78=" + 칸번찾기(e.clientX, e.clientY) +
+               " \uC0B4=" + (칸샀나(칸번찾기(e.clientX, e.clientY)) ? "O" : "X"));
     도구따라(e);
     건물고름지우기();          /* 빈 풀밭이나 농지를 누르면 돌리개가 사라진다 */
     var 집은번 = 칸번찾기(e.clientX, e.clientY);
@@ -1460,6 +1465,9 @@ function 끌기달기(){
           그러니 거기서는 화면을 끈다. 산 칸에서만 심고 거두고 집는다.
        ⚠ 토지·농지를 사는 ＋ 팻말은 제 `pointerdown` 에서 멈춰 세우므로 여기까지 안 온다. */
     if((집은번 < 0 || !칸샀나(집은번)) && !들고있는작물){
+      if(typeof 터치적기 === "function")
+        터치적기("  \u2192 \uD480\uBC2D\uC73C\uB85C \uBD24\uB2E4 (\uCE78=" + 집은번 +
+                 " \uC0B0\uAC83=" + (집은번 >= 0 && 칸샀나(집은번) ? "O" : "X") + ")");
       화면끌기 = { x:e.clientX, y:e.clientY, 본x:보기.x, 본y:보기.y, 움직임:false };
       농지판.setPointerCapture(e.pointerId);
       끌기 = null;
@@ -1603,6 +1611,11 @@ function 끌기달기(){
     }
 
     var 눌림 = 눌렀나(d);        /* ⭐ 2026-12-29 — 까닭은 `눌렀나()` 위에 */
+    if(typeof 터치적기 === "function")
+      터치적기("\u25B2 \uC6C0\uC9C1=" + (d.움직임 ? "O" : "X") +
+               " " + (Date.now() - (d.때 || 0)) + "ms \uB20C\uB9BC=" +
+               (눌림 ? "O" : "X") + " \uCE78=" + d.번 +
+               (d.칸집음 ? " \uC9D1\uC74C" : ""));
     if(눌림 && d.번 >= 0) 농지누름(d.번);
     /* ⭐ 농지 밖(풀밭)을 그냥 누르면 쥔 씨앗을 내려놓는다 */
     else if(눌림 && d.번 < 0) 씨앗놓기();

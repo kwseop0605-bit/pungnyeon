@@ -1013,6 +1013,15 @@ body{display:flex;justify-content:center;align-items:stretch}
   color:#7a5a24;background:#efdcb4;box-shadow:0 2px 0 #cbb085}
 #닫기:active,#기차닫기:active,.닫기단추:active{transform:translateY(2px);box-shadow:none}
 
+/* ⭐⭐⭐ **터치 기록** (2026-12-29) — 까닭은 `02_뼈대.html` 에.
+   ⚠ 평소에는 **아예 없다.** 주소에 `터치보기` 가 있을 때만 뜬다. */
+#터치기록{position:absolute;left:4px;right:4px;top:4px;z-index:30;
+  display:none;max-height:40%;overflow:hidden;pointer-events:none;
+  background:rgba(0,0,0,.82);color:#9fe86b;border-radius:8px;
+  padding:5px 7px;font-size:10.5px;line-height:1.45;
+  font-family:Consolas,monospace;white-space:pre-wrap}
+#터치기록.뜸{display:block}
+
 /* ⭐⭐⭐ **묻는 창** (2026-12-27). 대장님이 **「왜 거름은 사용할것인지를
    묻지를 않는구나?」** 하셔서 만들었다. 까닭은 `02_뼈대.html` 에.
    ⭐ 다른 창보다 좁게 둔다 — 한 줄 묻고 답하는 자리라 넓을 까닭이 없다. */

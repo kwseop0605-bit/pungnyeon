@@ -621,8 +621,22 @@ function 과녁화살놓기(){
   var r = el.getBoundingClientRect();
   var 틀 = document.getElementById("\uD2C0").getBoundingClientRect();
   if(!r.width || r.bottom < 0 || r.top > 틀.height){ 살.classList.remove("\uB738"); return; }
+  /* ⚠⚠⚠ **논은 마름모라 덩이 위 테두리가 빈 풀밭이다** (2026-12-29).
+     대장님이 갤럭시에서 **「화살표있는 논이 터치가 안된다」** 하시고 그림을
+     주셨다. 재어 보니 화살표 끝이 **y 445**, 논 꼭지점이 **449**, 논 중심이
+     **479** 였다 — 화살표가 논보다 **4px 위**, 곧 **풀밭**을 짚고 있었다.
+     거기를 누르면 화면 끌기가 되어 **아무 일도 안 일어난다.**
+     ⚠ 화살표는 통통 튀느라(11px) 더 올라가니 어긋남이 더 커 보인다.
+     ⭐ 단추와 창 안 항목은 **네모**라 위 테두리 바로 위가 그 안을 가리킨다 —
+       그대로 둔다. **마름모인 논·밭만** 안쪽을 짚게 한다.
+     ⭐ 꼭대기와 중심 사이(**35%**)를 짚는다 — 거기면 마름모 폭이 넉넉하고,
+       중심까지 내리는 것보다 **작물을 덜 가린다.**
+     ⚠ 화살표는 `pointer-events:none` 이라 겹쳐도 누르는 것은 막지 않는다. */
+  var 마름모 = el.classList && el.classList.contains("\uCE78");
   살.style.left = (r.left - 틀.left + r.width / 2).toFixed(1) + "px";
-  살.style.top  = (r.top  - 틀.top  - 4).toFixed(1) + "px";
+  살.style.top  = 마름모
+    ? (r.top - 틀.top + r.height * 0.35).toFixed(1) + "px"
+    : (r.top - 틀.top - 4).toFixed(1) + "px";
   살.classList.add("\uB738");
 }
 
@@ -968,6 +982,29 @@ function 자재사기(id){
    ⚠ **「네」를 누르셨을 때만** 그 일을 한다. 덮개를 누르거나 「아니요」면 닫기만.
    ⚠ 창을 닫을 때 **전면 광고를 안 띄운다** — 묻는 창은 플레이 중간이라
       거기서 끊으면 하시던 일이 끊긴다 (`전면띄우기()` 의 잣대와 같다). */
+/* ⭐⭐⭐ **터치 기록** (2026-12-29). 대장님이 갤럭시에서
+   **「터치펜으로 해도 손가락으로 해도 안 되는데 뭐가 된다는거여..」**,
+   **「너만 되지...」** 하셨다. 맞는 말씀이다 —
+   **내가 브라우저에서 흉내 낸 터치로 「된다」고 말씀드린 것이 잘못**이었다.
+   ⭐ 그래서 **진짜 손가락이 무엇을 하는지** 화면에 찍는다.
+     주소에 `터치보기` 를 붙이면 뜬다. 평소에는 아예 안 돈다.
+   ⚠ 흉내로 가려내려 하지 않는다. 이 기록이 그 자리를 알려준다. */
+/* ⚠ 주소는 **인코딩되어** 온다 — `%ED%84%B0…` 꼴이라 그대로는 못 찾는다 */
+var 터치보나 = (function(){
+  try{ return /(\?|&)\uD130\uCE58\uBCF4\uAE30(&|$)/.test(decodeURIComponent(location.search)); }
+  catch(e){ return false; }
+})();
+var 터치줄 = [];
+function 터치적기(글){
+  if(!터치보나) return;
+  var 칸 = document.getElementById("\uD130\uCE58\uAE30\uB85D");
+  if(!칸) return;
+  터치줄.push(글);
+  if(터치줄.length > 14) 터치줄.shift();
+  칸.textContent = 터치줄.join("\n");
+  칸.classList.add("\uB738");
+}
+
 var 묻기할일 = null;
 function 물어보기(머리, 글, 그러면){
   $("#묻기머리").textContent = 머리;
