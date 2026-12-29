@@ -2447,7 +2447,15 @@ function 씨앗그리기(){
 
 function 씨앗열기(){
   씨앗그리기();
-  $("#씨앗덮개").classList.add("열림");
+  $("#\uC528\uC557\uB36E\uAC1C").classList.add("\uC5F4\uB9BC");
+  /* ⭐ 터치 기록 — 창이 정말 떴는지, 몇 가지가 들었는지 (2026-12-29) */
+  if(typeof 터치적기 === "function"){
+    var ㄷ = $("#\uC528\uC557\uB36E\uAC1C");
+    터치적기("  \u2714 \uC528\uC557\uCC3D \uC5F4\uB9BC=" +
+             (ㄷ.classList.contains("\uC5F4\uB9BC") ? "O" : "X") +
+             " \uBCF4\uC784=" + (ㄷ.offsetWidth ? "O" : "X") +
+             " \uC791\uBB3C=" + 열린작물().length + "\uAC1C");
+  }
 }
 
 function 씨앗닫기(){
