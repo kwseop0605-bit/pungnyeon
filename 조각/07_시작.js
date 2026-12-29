@@ -1005,6 +1005,37 @@ function 터치적기(글){
   칸.classList.add("\uB738");
 }
 
+/* ⭐⭐⭐ **덮개 바깥을 눌러 닫기** — 한 길로 모았다 (2026-12-29).
+   ⚠⚠⚠ 대장님이 갤럭시에서 **「논이 터치가 안된다」** 하셨다. 터치 기록을
+     화면에 찍어 보니 **씨앗 창은 열리고 있었다**(`열림=O 보임=O`). 그런데
+     눈에는 안 보였다 — **뜨자마자 바로 닫히고 있었다.**
+   ⚠⚠ 까닭은 **창을 띄운 그 손가락의 `click`** 이다. 논을 떼는 순간
+     `pointerup` 으로 창이 뜨고, 그 **직후에 오는 `click`** 이 방금 뜬 덮개
+     위에 떨어져 「바깥을 눌렀다」로 읽혀 그대로 닫았다.
+   ⚠⚠⚠ **컴퓨터에서는 안 난다.** 마우스는 `pointerup` 과 `click` 이 한
+     묶음이라 `click` 의 타깃이 **누를 때 이미 정해져** 있다. 휴대폰은
+     `click` 이 조금 늦게 와서 **그 사이에 뜬 덮개**가 타깃이 된다.
+     그래서 **휴대폰에서만** 났고, 내가 브라우저에서 흉내 낸 터치로는
+     `click` 을 안 쏘니 **끝까지 못 잡았다.**
+   ⭐ 그래서 **덮개가 열린 뒤 잠깐(250ms) 동안은 바깥 누르기를 안 받는다.**
+     사람이 창을 보고 바깥을 누르려면 그보다 오래 걸린다.
+   ⭐ **열 덮개가 다 같은 위험**을 안고 있어 한 길로 모았다 — 하나만 고치면
+     다음에 같은 자리에서 또 깨진다 (CLAUDE.md 4절). */
+function 바깥눌러닫기(덮개id, 닫기){
+  var 덮 = document.getElementById(덮개id);
+  if(!덮) return;
+  덮.addEventListener("click", function(e){
+    if(e.target !== this) return;
+    /* ⚠ 막 열렸으면 그 손가락의 뒤늦은 `click` 이다 — 흘려보낸다 */
+    if(Date.now() - (+덮.dataset.연때 || 0) < 250) return;
+    닫기();
+  });
+  /* 열릴 때를 적어 둔다 — `classList.add("열림")` 이 어디서 불리든 잡힌다 */
+  new MutationObserver(function(){
+    if(덮.classList.contains("\uC5F4\uB9BC")) 덮.dataset.연때 = Date.now();
+  }).observe(덮, { attributes:true, attributeFilter:["class"] });
+}
+
 var 묻기할일 = null;
 function 물어보기(머리, 글, 그러면){
   $("#묻기머리").textContent = 머리;
@@ -3229,10 +3260,10 @@ function 시작(){
   /* ⭐ 묻는 창 — 「네」와 「아니요」, 그리고 덮개를 눌러도 닫힌다 (2026-12-27) */
   $("#묻기네").addEventListener("click", 묻기네);
   $("#묻기아니요").addEventListener("click", 묻기닫기);
-  $("#묻기덮개").addEventListener("click", function(e){ if(e.target === this) 묻기닫기(); });
+  바깥눌러닫기("\uBB3B\uAE30\uB36E\uAC1C", 묻기닫기);
   $("#상점단추").addEventListener("click", 상점열기);
   $("#상점닫기").addEventListener("click", 상점닫기);
-  $("#상점덮개").addEventListener("click", function(e){ if(e.target === this) 상점닫기(); });
+  바깥눌러닫기("\uC0C1\uC810\uB36E\uAC1C", 상점닫기);
   $("#창고단추").addEventListener("click", 창고열기);
   $("#창고닫기").addEventListener("click", 창고닫기);
   $("#도움말단추").addEventListener("click", 도움말열기);
@@ -3254,14 +3285,14 @@ function 시작(){
   });
   $("#건설닫기").addEventListener("click", 건설닫기);
   /* 덮개의 빈 자리를 눌러도 닫힌다 */
-  $("#덮개").addEventListener("click", function(e){ if(e.target === this) 주문닫기(); });
-  $("#씨앗덮개").addEventListener("click", function(e){ if(e.target === this) 씨앗닫기(); });
-  $("#창고덮개").addEventListener("click", function(e){ if(e.target === this) 창고닫기(); });
-  $("#도움말덮개").addEventListener("click", function(e){ if(e.target === this) 도움말닫기(); });
-  $("#설정덮개").addEventListener("click", function(e){ if(e.target === this) 설정닫기(); });
-  $("#연구덮개").addEventListener("click", function(e){ if(e.target === this) 시설닫기(); });
-  $("#구역덮개").addEventListener("click", function(e){ if(e.target === this) 구역닫기(); });
-  $("#건설덮개").addEventListener("click", function(e){ if(e.target === this) 건설닫기(); });
+  바깥눌러닫기("\uB36E\uAC1C", 주문닫기);
+  바깥눌러닫기("\uC528\uC557\uB36E\uAC1C", 씨앗닫기);
+  바깥눌러닫기("\uCC3D\uACE0\uB36E\uAC1C", 창고닫기);
+  바깥눌러닫기("\uB3C4\uC6C0\uB9D0\uB36E\uAC1C", 도움말닫기);
+  바깥눌러닫기("\uC124\uC815\uB36E\uAC1C", 설정닫기);
+  바깥눌러닫기("\uC5F0\uAD6C\uB36E\uAC1C", 시설닫기);
+  바깥눌러닫기("\uAD6C\uC5ED\uB36E\uAC1C", 구역닫기);
+  바깥눌러닫기("\uAC74\uC124\uB36E\uAC1C", 건설닫기);
   끌기달기();
 
   /* 🔍 확대·축소와 🗺 지도 (2026-12-25) */

@@ -1210,6 +1210,52 @@ window.점검하기 = async function(){
     return { 됨:true, 값:"\uC9DA\uC740 \uCE78 " + 번 + " \u2014 \uAC00\uB9AC\uD0A8 \uB17C\uACFC \uAC19\uB2E4" };
   });
 
+  /* 42. ⭐⭐⭐ 창을 띄운 그 손가락이 창을 닫지 않는다 (2026-12-29)
+     ⚠⚠⚠ 대장님이 갤럭시에서 **「논이 터치가 안된다」** 하셨다. 화면에
+       터치 기록을 찍어 보니 **씨앗 창은 열리고 있었다**(`열림=O 보임=O`).
+       눈에만 안 보였다 — **뜨자마자 그 손가락의 `click` 이 닫고 있었다.**
+     ⚠⚠ 컴퓨터에서는 안 난다. 마우스는 `pointerup` 과 `click` 의 타깃이
+       **누를 때 정해져** 있고, 휴대폰은 `click` 이 늦게 와서 **그 사이에
+       뜬 덮개**가 타깃이 된다.
+     ⚠⚠⚠ **내 흉내가 `click` 을 안 쏘아서 끝까지 못 잡았다.** 여기서는
+       반드시 **늦은 `click` 까지** 쏘아 잰다. 안 그러면 또 못 잡는다.
+     ⭐ 열 덮개가 다 같은 위험이라 `바깥눌러닫기()` 한 길로 모았다. */
+  잰다("\uCC3D\uC744 \uB744\uC6B4 \uC190\uAC00\uB77D\uC774 \uCC3D\uC744 \uB2EB\uC9C0 \uC54A\uB294\uB2E4", async function(){
+    var 틀 = [];
+    var 덮 = $("#\uC528\uC557\uB36E\uAC1C");
+    var 판 = $("#\uB18D\uC9C0\uD310");
+    var 칸el = document.querySelector(".\uCE78");
+    if(!덮 || !판 || !칸el) return { 됨:false, 값:"\uC7B4 \uAC83\uC774 \uC5C6\uB2E4" };
+    var 옛열림 = 덮.classList.contains("\uC5F4\uB9BC");
+    씨앗닫기();
+    var b = 칸el.getBoundingClientRect();
+    var x = Math.round(b.left + b.width/2), y = Math.round(b.top + b.height/2);
+    var 쏜다 = function(종){ 판.dispatchEvent(new PointerEvent(종,{
+      pointerId:1, pointerType:"touch", clientX:x, clientY:y,
+      bubbles:true, cancelable:true })); };
+    /* 휴대폰처럼 — 떼고 **45ms 뒤에** click 이 온다 */
+    쏜다("pointerdown");
+    await new Promise(function(r){ setTimeout(r, 60); });
+    쏜다("pointerup");
+    await new Promise(function(r){ setTimeout(r, 45); });
+    var 위 = document.elementFromPoint(x, y);
+    if(위) 위.dispatchEvent(new MouseEvent("click",{
+      clientX:x, clientY:y, bubbles:true, cancelable:true }));
+    await new Promise(function(r){ setTimeout(r, 300); });
+    if(!덮.classList.contains("\uC5F4\uB9BC")) 틀.push("\uADF8 \uC190\uAC00\uB77D\uC758 click \uC774 \uCC3D\uC744 \uB2EB\uC558\uB2E4");
+    /* ⭐ 그러나 **나중에** 바깥을 누르면 닫혀야 한다 */
+    덮.dataset.연때 = String(Date.now() - 5000);
+    덮.dispatchEvent(new MouseEvent("click",{
+      clientX:3, clientY:3, bubbles:true, cancelable:true }));
+    await new Promise(function(r){ setTimeout(r, 150); });
+    if(덮.classList.contains("\uC5F4\uB9BC")) 틀.push("\uB098\uC911\uC5D0 \uBC14\uAE65\uC744 \uB20C\uB7EC\uB3C4 \uC548 \uB2EB\uD78C\uB2E4");
+    씨앗닫기();
+    if(옛열림) 씨앗열기();
+    return { 됨: 틀.length === 0,
+             값: 틀.length ? 틀.join(" \u00b7 ")
+                    : "\uB744\uC6B4 \uC190\uAC00\uB77D\uC740 \uBABB \uB2EB\uACE0 \u00B7 \uB098\uC911 \uBC14\uAE65 \uB204\uB974\uAE30\uB294 \uB2EB\uD78C\uB2E4" };
+  });
+
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
     return { 됨: ㅎ.length === 0, 값: ㅎ.length ? ㅎ.join(" · ") : "없음" };
