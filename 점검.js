@@ -449,8 +449,8 @@ window.점검하기 = async function(){
     품목정의.forEach(function(d){ if(d.아이콘 && !그림[d.아이콘]) 빈것.push("품목 " + d.id); });
     건물정의.forEach(function(d){ if(d.그림 && !그림[d.그림]) 빈것.push("건물 " + d.id); });
     자재정의.forEach(function(d){ if(d.그림키 && !그림[d.그림키]) 빈것.push("자재 " + d.id); });
-    ["돈아이콘","경험아이콘","지도아이콘","과녁아이콘","바구니아이콘","돋보기아이콘",
-     "자물쇠아이콘","집는손","거드는손","끄는손","가리키는손","손","낫",
+    ["돈아이콘","경험아이콘","지도아이콘","과녁아이콘","돋보기아이콘",
+     "자물쇠아이콘","집는손","거드는손","끄는손","손","낫",
      "도움말아이콘","설정아이콘","건설아이콘","상점아이콘","창고아이콘","주문아이콘"
     ].forEach(function(k){ if(!그림[k]) 빈것.push("아이콘 " + k); });
     return { 됨: 빈것.length === 0, 값: 빈것.length ? 빈것.join(" · ") : "다 있다" };
@@ -1243,6 +1243,20 @@ window.점검하기 = async function(){
       clientX:x, clientY:y, bubbles:true, cancelable:true }));
     await new Promise(function(r){ setTimeout(r, 300); });
     if(!덮.classList.contains("\uC5F4\uB9BC")) 틀.push("\uADF8 \uC190\uAC00\uB77D\uC758 click \uC774 \uCC3D\uC744 \uB2EB\uC558\uB2E4");
+    /* ⚠⚠⚠ **창 안의 단추도 그 손가락은 못 누른다** (2026-12-29).
+       바깥만 막았더니 대장님이 **「창고 바로 아래 논은 터치하면 작물선택창이
+       뜨지 않고 바로 작물이 선택된 상태가 된다」** 하셨다. **그 논만** 그랬다 —
+       그 자리가 **씨앗 창의 「벼」 단추가 서는 자리와 겹쳤다.**
+       ⭐ 같은 까닭이면 **안팎을 다 막아야** 한다. 여기서 그것을 잰다. */
+    var 쥔것 = 들고있는작물;
+    var 단 = 덮.querySelector("button, [data-id]");
+    if(단){
+      단.dispatchEvent(new MouseEvent("click",{
+        clientX:0, clientY:0, bubbles:true, cancelable:true }));
+      await new Promise(function(r){ setTimeout(r, 150); });
+      if(들고있는작물 !== 쥔것 || !덮.classList.contains("\uC5F4\uB9BC"))
+        틀.push("\uADF8 \uC190\uAC00\uB77D\uC774 \uCC3D \uC548\uC758 \uB2E8\uCD94\uB97C \uB20C\uB800\uB2E4");
+    }
     /* ⭐ 그러나 **나중에** 바깥을 누르면 닫혀야 한다 */
     덮.dataset.연때 = String(Date.now() - 5000);
     덮.dispatchEvent(new MouseEvent("click",{
@@ -1254,6 +1268,36 @@ window.점검하기 = async function(){
     return { 됨: 틀.length === 0,
              값: 틀.length ? 틀.join(" \u00b7 ")
                     : "\uB744\uC6B4 \uC190\uAC00\uB77D\uC740 \uBABB \uB2EB\uACE0 \u00B7 \uB098\uC911 \uBC14\uAE65 \uB204\uB974\uAE30\uB294 \uB2EB\uD78C\uB2E4" };
+  });
+
+  /* 43. ⭐⭐⭐ 그림이 다 와 있다 (2026-12-29)
+     ⚠⚠⚠ 대장님이 **「로딩이 한참 걸렸었다」** 하셔서 그림 61장을 html 에서
+       빼내 파일로 돌렸다. 그랬더니 **바닥이 안 그려졌다** — 캔버스에 그려
+       넣는 것은 그릴 때 그림이 없으면 **빈 채로 끝나고 다시 안 그린다.**
+       이 점검의 「논을 집었다 놓아도 바닥에 땅이 남는다」가 바로 잡았다.
+     ⭐ 그래서 `그림받고시작()` 이 다 받고 나서 시작한다. 여기서는
+       **그 약속이 지켜지는지** 잰다. 하나라도 비면 그 자리가 빈 네모가 된다.
+     ⭐ 글자로 박힌 것이 다시 늘면 html 이 또 무거워진 것이니 그것도 본다. */
+  잰다("\uADF8\uB9BC\uC774 \uB2E4 \uC640 \uC788\uB2E4", async function(){
+    var 열쇠 = Object.keys(그림);
+    if(!열쇠.length) return { 됨:false, 값:"\uADF8\uB9BC\uD45C\uAC00 \uBE44\uC5C8\uB2E4" };
+    var 안옴 = [], 글자박힘 = [];
+    await Promise.all(열쇠.map(function(k){
+      var 주소 = 그림[k];
+      if(주소.indexOf("data:") === 0) 글자박힘.push(k);
+      return new Promise(function(r){
+        var im = new Image();
+        im.onload = function(){ if(!im.naturalWidth) 안옴.push(k); r(); };
+        im.onerror = function(){ 안옴.push(k); r(); };
+        im.src = 주소;
+      });
+    }));
+    var 틀 = [];
+    if(안옴.length) 틀.push("\uBABB \uBC1B\uC740 \uADF8\uB9BC " + 안옴.join(","));
+    if(글자박힘.length) 틀.push("\uAE00\uC790\uB85C \uBC15\uD78C \uADF8\uB9BC " + 글자박힘.length + "\uC7A5");
+    return { 됨: 틀.length === 0,
+             값: 틀.length ? 틀.join(" \u00b7 ")
+                    : 열쇠.length + "\uC7A5 \uB2E4 \uC654\uB2E4 \u00B7 \uB2E4 \uB530\uB85C \uD30C\uC77C\uC774\uB2E4" };
   });
 
   잰다("콘솔에 허물이 안 났다", function(){

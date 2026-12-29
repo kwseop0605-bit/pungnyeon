@@ -1024,10 +1024,23 @@ function 터치적기(글){
 function 바깥눌러닫기(덮개id, 닫기){
   var 덮 = document.getElementById(덮개id);
   if(!덮) return;
+  /* ⚠⚠⚠ **막 열린 창은 그 안의 단추도 안 받는다** (2026-12-29).
+     처음에는 **덮개 바깥 누르기만** 막았다. 그랬더니 대장님이
+     **「창고 바로 아래 논은 터치하면 작물선택창이 뜨지 않고 바로 작물이
+     선택된 상태가 된다」** 하셨다. **그 논만** 그랬다.
+     ⭐ 까닭은 같다 — 그 논의 자리가 **씨앗 창의 「벼」 단추가 서는 자리와
+       겹친다.** 창이 뜨자마자 그 손가락의 뒤늦은 `click` 이 바깥이 아니라
+       **창 안의 단추**에 떨어져, 창이 뜬 줄도 모르게 벼가 골라졌다.
+     ⚠⚠ 내가 **반만 고쳤다.** 같은 까닭이면 **덮개 안팎을 다 막아야** 한다.
+     ⭐ 그래서 `capture` 로 덮개에 들어오는 `click` 을 **먼저 받아**, 막 열린
+       것이면 거기서 끊는다. 단추까지 가지 않는다. */
+  덮.addEventListener("click", function(e){
+    if(Date.now() - (+덮.dataset.연때 || 0) >= 250) return;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
   덮.addEventListener("click", function(e){
     if(e.target !== this) return;
-    /* ⚠ 막 열렸으면 그 손가락의 뒤늦은 `click` 이다 — 흘려보낸다 */
-    if(Date.now() - (+덮.dataset.연때 || 0) < 250) return;
     닫기();
   });
   /* 열릴 때를 적어 둔다 — `classList.add("열림")` 이 어디서 불리든 잡힌다 */
@@ -3335,7 +3348,60 @@ function 시작(){
      앞질러 말하면 배우는 차례가 흐트러진다 — 대장님이 **「지워라」** 하셨다. */
 }
 
-시작();
+/* ⭐⭐⭐ **그림을 다 받고 나서 시작한다** (2026-12-29).
+   ⚠⚠⚠ 대장님이 **「로딩이 한참 걸렸었다」** 하셔서 그림 61장을 html 에서
+     빼내 `그림/` 폴더의 파일로 돌렸다. `마을.html` 이 2,609,410 바이트에서
+     586,568 바이트가 됐다.
+   ⚠⚠ 그런데 그러면 **그림이 코드보다 늦게 온다.** 전에는 글자로 박혀 있어
+     늘 먼저 와 있었다. 바닥·논·작물은 **캔버스에 그려 넣는 것**이라, 그릴
+     때 그림이 없으면 **아무것도 안 그려지고 다시 그리지도 않는다.**
+     점검이 바로 잡았다 — 「땅 0,0,0 · 풀 0,0,0」.
+   ⭐ 그래서 **다 받고 나서** 시작한다. 받는 동안 첫 화면을 보여준다.
+   ⭐⭐ **두 번째부터는 거의 안 기다린다** — 브라우저가 그림을 저장해 두고,
+     주소 끝의 `?h=…` 지문이 그대로면 다시 안 받는다. 코드를 고쳐 올려도
+     그림은 그대로니, **이것이 따로 뺀 진짜 이득**이다.
+   ⚠ 한 장이 안 와도 **멈추지 않는다** — 그 그림만 비고 게임은 돈다. */
+function 그림받고시작(){
+  var 주소들 = Object.keys(그림).map(function(k){ return 그림[k]; });
+  var 모두 = 주소들.length, 온것 = 0;
+  var 띠 = document.getElementById("첫띄속");
+  var 셈 = document.getElementById("첫셈");
+  var 첫 = document.getElementById("첫화면");
+  var 끝났나 = false;
+
+  /* ⭐ 창고 그림 한 장을 먼저 받아 세운다 — 빈 화면을 안 보여주려는 것이다.
+     한 장이라 금방 오고, 안 와도 그 자리만 빈 채로 게임은 그대로 돈다. */
+  var 첫그 = document.getElementById("\uCCAB\uADF8\uB9BC");
+  if(첫그 && 그림["\uCC3D\uACE0"]) 첫그.src = 그림["\uCC3D\uACE0"];
+
+  function 하나왔다(){
+    온것++;
+    if(띠) 띠.style.width = Math.round(온것 / 모두 * 100) + "%";
+    if(셈) 셈.textContent = "그림 " + 온것 + " / " + 모두;
+    if(온것 >= 모두) 다왔다();
+  }
+  function 다왔다(){
+    if(끝났나) return;
+    끝났나 = true;
+    시작();
+    /* ⭐ 한 번 그리고 나서 치운다 — 치우는 중에 빈 화면이 안 보이게 */
+    if(첫){
+      첫.classList.add("감");
+      setTimeout(function(){ if(첫.parentNode) 첫.parentNode.removeChild(첫); }, 400);
+    }
+  }
+  /* ⚠ 그림이 하나도 없거나 너무 오래 걸려도 게임은 떠야 한다 */
+  if(!모두) { 다왔다(); return; }
+  setTimeout(다왔다, 15000);
+
+  주소들.forEach(function(주소){
+    var im = new Image();
+    im.onload = im.onerror = 하나왔다;
+    im.src = 주소;
+  });
+}
+
+그림받고시작();
 </script>
 </body>
 </html>

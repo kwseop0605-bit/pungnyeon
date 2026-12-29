@@ -24,6 +24,7 @@
 ⚠ 넣은 뒤에는 py 빌드.py 를 돌려야 트럭타이쿤.html 에 들어간다.
 """
 import base64
+import hashlib
 import io
 import os
 import re
@@ -47,6 +48,7 @@ except ImportError:
 여기 = os.path.dirname(os.path.abspath(__file__))
 조각폴더 = os.path.join(여기, "조각")
 그림파일 = os.path.join(조각폴더, "03b_그림.js")
+그림폴더 = os.path.join(여기, "그림")      # ⭐ 그림은 여기 파일로 둔다 (2026-12-29)
 원본폴더 = os.path.join(os.path.dirname(여기), "이미지생성")
 꺼낸폴더 = os.path.join(여기, "그림원본")
 
@@ -122,11 +124,21 @@ def 한장(열쇠, png이름, 크기):
           + " / 그림이 든 자리 " + str(테[2] - 테[0]) + "x" + str(테[3] - 테[1])
           + " -> " + str(크기) + "px 판(" + ("바닥에 붙임" if 바닥붙임 else "한가운데") + ") · "
           + format(len(자료), ",") + " 바이트")
-    return base64.b64encode(자료).decode("ascii")
+    return 자료
 
 
 def 넣기(글, 열쇠, 자료):
-    줄 = '  "%s": "data:image/webp;base64,%s",\n' % (열쇠, 자료)
+    """⭐⭐⭐ 그림을 「그림/」 폴더에 파일로 쓰고, 03b_그림.js 에는 주소만 적는다
+       (2026-12-29). 대장님이 「로딩이 한참 걸렸었다」 하셔서 바꾸었다 —
+       전에는 그림을 글자로 바꿔 html 안에 박았고, 그래서 html 이 2.6MB 였다.
+       ⭐ 주소 끝의 ?h=… 는 그림 내용의 지문이다. 그림이 바뀌면 지문이 바뀌어
+          브라우저가 새로 받고, 안 바뀌면 저장해 둔 것을 쓴다."""
+    if not os.path.isdir(그림폴더):
+        os.makedirs(그림폴더)
+    with io.open(os.path.join(그림폴더, 열쇠 + ".webp"), "wb") as f:
+        f.write(자료)
+    지문 = hashlib.md5(자료).hexdigest()[:8]
+    줄 = '  "%s": "그림/%s.webp?h=%s",\n' % (열쇠, 열쇠, 지문)
     있던 = re.search(r'^  "%s": "[^"]*",?\n' % re.escape(열쇠), 글, re.M)
     if 있던:
         return 글[:있던.start()] + 줄 + 글[있던.end():]
@@ -174,7 +186,7 @@ def 주된일():
     # 모양이 깨지지 않았는지 보고 나서 쓴다
     if not 글.rstrip().endswith("};"):
         멈춤("03b_그림.js 의 끝이 「};」 가 아닙니다. 적지 않았습니다.")
-    if 글.count('"data:image/') != len(열쇠들(글)):
+    if 글.count('"그림/') != len(열쇠들(글)):
         멈춤("열쇠 수와 그림 수가 안 맞습니다. 적지 않았습니다.")
 
     with io.open(그림파일, "w", encoding="utf-8", newline="") as f:
