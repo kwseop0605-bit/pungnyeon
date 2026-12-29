@@ -892,7 +892,20 @@ window.점검하기 = async function(){
      ⭐ **칸의 60% 를 넘으면 틀린 것으로 친다.** 글이 길어지거나 꾸밈을 손대다
         다시 커지면 여기서 걸린다. */
   잰다("\uB9D0\uD48D\uC120\uC774 \uB17C\uBC2D\uC744 \uB108\uBB34 \uAC00\uB9AC\uC9C0 \uC54A\uB294\uB2E4", function(){
-    var 말 = document.querySelector(".\uCE78 .\uB9D0");
+    /* ⚠⚠⚠ **자라는 중인 칸의 말풍선을 집는다** (2026-12-29). 전에는
+       그냥 첫 말풍선을 집었는데, 그것이 **익은 칸**이면 벼가 다 자라 키가
+       70px 이라 **사이가 38px 로 벌어져 거짓으로 틀렸다.**
+       자라는 칸을 직접 재 보니 **사이 0px** 로 맞았다.
+       그물이 거짓말하면 그물이 아니다 (7-5). */
+    var 말 = null;
+    var 칸들 = document.querySelectorAll(".\uCE78");
+    for(var ㅋ = 0; ㅋ < 칸들.length; ㅋ++){
+      var ㅍ = 칸들[ㅋ].querySelector(".\uD480");
+      if(ㅍ && ㅍ.offsetWidth && !칸들[ㅋ].classList.contains("\uC775\uC74C")){
+        말 = 칸들[ㅋ].querySelector(".\uB9D0"); if(말) break;
+      }
+    }
+    if(!말) 말 = document.querySelector(".\uCE78 .\uB9D0");
     if(!말) return { 됨:false, 값:"\uB9D0\uD48D\uC120\uC774 \uC5C6\uB2E4" };
     var 칸몸 = 말.closest(".\uCE78");
     var 옛뜸 = 말.classList.contains("\uB738");
@@ -1141,6 +1154,34 @@ window.점검하기 = async function(){
   /* ⚠⚠⚠ **40번이던 「씨 살 돈은 남겨 둔다」를 뺐다** (2026-12-27).
      대장님이 하한선을 두자 하셔서 넣었다가, 곧이어 **「아니다 똘똘아
      하한선을 두지 말자」** 하셔서 게임에서도 점검에서도 뺐다. */
+
+  /* 40. ⭐⭐⭐ 흔들려도 논이 눌린다 (2026-12-29)
+     대장님이 갤럭시 S25 에서 **「건물은 터치가 잘 된다. 논이 터치가 안된다.
+     꾹누르는것은 된다」** 하셨다. 논은 농지판 한 곳에서 좌표로 칸을 찾아
+     **우리가 직접 판정**하는데, 흔들림이 8px 만 넘어도 「끌기」로 돌아서
+     씨앗 창을 여는 `농지누름()` 이 **아예 안 불렸다.**
+     ⭐ 허용치를 14px 로 늘리고, **200밀리초 안에 떼면** 흔들렸어도
+       눌렀던 것으로 친다. 여기서 그 둘을 다 잰다. */
+  잰다("\uD754\uB4E4\uB824\uB3C4 \uB17C\uC774 \uB20C\uB9B0\uB2E4", function(){
+    var 틀 = [];
+    if(끌기흔들림 < 12) 틀.push("\uD5C8\uC6A9\uCE58\uAC00 \uC881\uB2E4 \u2014 " + 끌기흔들림);
+    if(탭밀리초 < 150)  틀.push("\uD0ED \uC2DC\uAC04\uC774 \uC9E7\uB2E4 \u2014 " + 탭밀리초);
+    /* ⭐ 흔들림이 허용치 안이면 — 시간과 상관없이 눌린 것 */
+    if(!눌렀나({ 움직임:false, 때:Date.now() - 9999 }))
+      틀.push("\uC548 \uD754\uB4E4\uB838\uB294\uB370 \uC548 \uB20C\uB9B0\uB2E4");
+    /* ⭐ 흔들렸어도 **짧게 떼면** 눌린 것 — 떼면서 생긴 흔들림이다 */
+    if(!눌렀나({ 움직임:true, 때:Date.now() - 80 }))
+      틀.push("\uC9E7\uAC8C \uB5D0\uB294\uB370 \uC548 \uB20C\uB9B0\uB2E4");
+    /* ⚠ 오래 끌었으면 **끌기다** — 탭으로 치면 두 번 한다 */
+    if(눌렀나({ 움직임:true, 때:Date.now() - 1200 }))
+      틀.push("\uC624\uB798 \uB04C\uC5C8\uB294\uB370 \uB20C\uB9B0 \uAC83\uC73C\uB85C \uCE5C\uB2E4");
+    /* ⚠⚠ 꾹 누르기는 **안 건드렸다** — 그것은 잘 되고 있었다 */
+    if(꾹밀리초 !== 500) 틀.push("\uAFB9 \uB204\uB974\uAE30\uAC00 \uBC14\uB00C\uC5C8\uB2E4 \u2014 " + 꾹밀리초);
+    return { 됨: 틀.length === 0,
+             값: 틀.length ? 틀.join(" \u00b7 ")
+                    : "\uD754\uB4E4\uB9BC " + 끌기흔들림 + "px \u00b7 \uC9E7\uC740 \uD0ED " + 탭밀리초 +
+                      "ms \u00B7 \uAFB9\uC740 \uADF8\uB300\uB85C " + 꾹밀리초 + "ms" };
+  });
 
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
