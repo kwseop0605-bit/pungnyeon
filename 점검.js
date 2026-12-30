@@ -1383,6 +1383,138 @@ window.점검하기 = async function(){
                  : "여섯 번 눌러 알림 " + 쌓인알림 + "장 · 논 위에 " + 솟은것 + "개" };
   });
 
+  /* 45. ⭐⭐⭐ 할 일이 없는 논에서는 화면이 밀린다 (2026-12-30)
+     ⚠⚠⚠ 대장님이 **「논이나 밭은 클릭한상태로 화면을 이동하려고 해도
+       이동이 안된다. 건물은 되는데..」** 하셨다. 빈 논에서 씨를 안 쥐었을 때
+       `끌기일정하기()` 가 **빈 글자**를 돌려주는데도 `끌기` 를 쥐고 있어
+       화면끌기로 못 넘어갔다.
+     ⚠⚠ **끌어 심기·거두기·거들기를 깨뜨리기 쉬운 자리**다. 그래서 넷을
+       한꺼번에 잰다 — 하나만 보면 나머지가 조용히 깨진다 (7-5). */
+  await 잰다비("할 일이 없는 논에서만 화면이 밀린다", async function(){
+    var 판 = $("#농지판");
+    if(!판) return { 됨:false, 값:"농지판이 없다" };
+    /* ⚠⚠ **들어갈 때 끌기 자락을 비운다** — 앞 점검이 가운데서 끝나면
+       `끌기`·`화면끌기` 가 걸린 채 남아 여기가 **거짓으로 틀린다.**
+       실제로 손으로 따로 돌리면 네 가지가 다 됐는데 점검에서만 틀렸다. */
+    끌기비우기();
+    도구숨기기();
+    try{ 씨앗닫기(); }catch(e){}
+    /* ⚠⚠⚠ **칸의 화면 자리는 `.칸` 덩이의 네모로 재지 않는다.**
+       이 파일 위 `칸누를자리()` 에 2026-12-26에 똑같은 일을 겪고 적어 둔
+       말이 있다 — `.칸` 은 `translate(-50%,-50%)` 로 앉아 있어 그 네모의
+       한가운데가 **칸의 누를 자리와 반 칸 어긋난다.**
+       ⚠ 나는 그것을 **안 읽고 또 덩이로 쟀다.** 그래서 「칸451 잡힌=449」가
+         되어 점검이 넷 다 **거짓으로 틀렸다.** 게임은 멀쩡했다.
+       ⭐ 누를 자리는 **게임에게 물어서 찾는다** — `칸누를자리()` 가 그 칸을
+         실제로 돌려주는 자리를 훑어 찾는다 (7-5). */
+    var 칸들 = [];
+    for(var ㅋ = 0; ㅋ < S.농지.length && 칸들.length < 3; ㅋ++){
+      if(!칸샀나(ㅋ) || !S.농지[ㅋ]) continue;
+      var 자45 = 칸누를자리(ㅋ);
+      if(자45) 칸들.push({ n:ㅋ, x:자45.x, y:자45.y });
+    }
+    if(!칸들.length) return { 됨:false, 값:"산 칸이 없다" };
+    var 옛칸 = 칸들.map(function(z){ return JSON.parse(JSON.stringify(S.농지[z.n])); });
+    var 옛쥠 = 들고있는작물, 옛보기 = { x:보기.x, y:보기.y };
+
+    function 쏨(종, x, y){
+      판.dispatchEvent(new PointerEvent(종, { pointerId:1, pointerType:"touch",
+        clientX:x, clientY:y, bubbles:true, cancelable:true }));
+    }
+    /* ⚠⚠⚠ **끌 때마다 자리를 다시 잰다** (2026-12-30).
+       처음에는 자리를 **한 번만** 재어 네 번 썼다. 그런데 ①에서 화면이
+       밀렸다 되돌아오면 칸이 선 자리가 **다시 그려져** 옛 좌표가 어긋나고,
+       ②③④가 엉뚱한 데를 눌러 **거짓으로 틀렸다.**
+       게임은 멀쩡했다 — 손으로 따로 돌리면 네 가지가 다 됐다.
+       **그물이 거짓말하면 그물이 아니다** (7-5). */
+    function 다시잰다(n){ return 칸누를자리(n); }
+    var 못찾은까닭 = [];
+    /* ⚠⚠⚠ **자리가 잡힐 때까지 기다린다** (2026-12-30).
+       화면이 움직인 바로 뒤에는 칸 덩이가 **아직 제자리에 안 와 있다** —
+       `getBoundingClientRect()` 가 움직이는 중간 값을 준다. 그래서 덩이
+       한가운데가 **이웃 칸**으로 잡혔고(「칸451 잡힌=449」) 점검이 넷 다
+       **거짓으로 틀렸다.** 게임은 멀쩡했다 — 손으로 따로 돌리면 다 됐다.
+       **그물이 거짓말하면 그물이 아니다** (7-5). */
+    async function 끌어본다(n){
+      var 자 = 다시잰다(n);
+      if(!자){
+        /* ⚠ 왜 못 찾았는지 적어 둔다 — 「깨졌다」만 적으면 다음에 또 헤맨다 */
+        var el2 = document.getElementById("농지" + n);
+        var r3 = el2 ? el2.getBoundingClientRect() : null;
+        못찾은까닭.push("칸" + n + (!el2 ? " 덩이없음"
+          : (!r3.width ? " 폭0"
+            : " 잡힌=" + 칸번찾기(Math.round(r3.left + r3.width / 2),
+                                  Math.round(r3.top + r3.height / 2)))));
+        return -1;
+      }
+      var x = 자.x, y = 자.y;
+      var 전x = 보기.x, 전y = 보기.y;
+      쏨("pointerdown", x, y);
+      await new Promise(function(r){ setTimeout(r, 40); });
+      for(var i = 1; i <= 4; i++) 쏨("pointermove", x + i * 22, y + i * 10);
+      await new Promise(function(r){ setTimeout(r, 60); });
+      쏨("pointerup", x + 88, y + 40);
+      await new Promise(function(r){ setTimeout(r, 80); });
+      var d = Math.round(Math.abs(보기.x - 전x) + Math.abs(보기.y - 전y));
+      보기.x = 전x; 보기.y = 전y; 보기적용();
+      return d;
+    }
+    var 틀 = [], 잰 = [];
+
+    /* ① 빈 논 + 씨 안 쥠 → 화면이 밀려야 한다 (대장님이 짚으신 자리) */
+    들고있는작물 = null;
+    칸들.forEach(function(z){ S.농지[z.n].작물 = null; 칸그리기(z.n); });
+    var ㄱ = await 끌어본다(칸들[0].n);
+    잰.push("빈 논 " + ㄱ + "px");
+    if(ㄱ < 20) 틀.push("빈 논에서 화면이 안 밀린다");
+
+    /* ② 빈 논 + 씨를 쥠 → 끌어 심어야 하고 화면은 안 밀려야 */
+    들고있는작물 = 열린작물()[0].id;
+    var ㄴ = await 끌어본다(칸들[0].n);
+    var 심긴 = 칸들.filter(function(z){ return S.농지[z.n].작물; }).length;
+    잰.push("끌어심기 " + 심긴 + "칸");
+    if(ㄴ > 5) 틀.push("씨를 쥐었는데 화면이 밀린다");
+    if(심긴 < 2) 틀.push("끌어심기가 깨졌다");
+
+    /* ③ 익은 논 → 끌어 거둬야 */
+    들고있는작물 = null;
+    칸들.forEach(function(z){
+      var c = S.농지[z.n];
+      c.작물 = 열린작물()[0].id; c.심은때 = Date.now() - 999999; c.섬 = false;
+      칸그리기(z.n);
+    });
+    var 익기전 = 칸들.filter(function(z){ return 농지익었나(S.농지[z.n]); }).length;
+    var ㄷ = await 끌어본다(칸들[0].n);
+    var 거둔 = 익기전 - 칸들.filter(function(z){ return 농지익었나(S.농지[z.n]); }).length;
+    잰.push("끌어거두기 " + 거둔 + "칸");
+    if(ㄷ > 5) 틀.push("익은 논에서 화면이 밀린다");
+    if(거둔 < 2) 틀.push("끌어거두기가 깨졌다");
+
+    /* ④ 자라는 논 → 끌어 거들어야 */
+    칸들.forEach(function(z){
+      var c = S.농지[z.n];
+      c.작물 = 열린작물()[0].id; c.심은때 = Date.now(); c.섬 = false;
+      칸그리기(z.n);
+    });
+    var 남기전 = 농지남은초(S.농지[칸들[0].n]);
+    var ㄹ = await 끌어본다(칸들[0].n);
+    var 줄은 = 남기전 - 농지남은초(S.농지[칸들[0].n]);
+    잰.push("끌어거들기 " + Math.round(줄은) + "초");
+    if(ㄹ > 5) 틀.push("자라는 논에서 화면이 밀린다");
+    if(줄은 < 1) 틀.push("끌어거들기가 깨졌다");
+
+    /* 되돌린다 */
+    칸들.forEach(function(z, i){ S.농지[z.n] = 옛칸[i]; 칸그리기(z.n); });
+    들고있는작물 = 옛쥠;
+    보기.x = 옛보기.x; 보기.y = 옛보기.y; 보기적용();
+    끌기 = null; 화면끌기 = null;
+
+    return { 됨: 틀.length === 0,
+             값: 틀.length ? (틀.join(" · ") +
+                    (못찾은까닭.length ? " [" + 못찾은까닭.join(" ") + "]" : ""))
+                  : 잰.join(" · ") };
+  });
+
   잰다("콘솔에 허물이 안 났다", function(){
     var ㅎ = window.__점검허물 || [];
     return { 됨: ㅎ.length === 0, 값: ㅎ.length ? ㅎ.join(" · ") : "없음" };
