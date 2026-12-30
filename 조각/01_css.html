@@ -50,6 +50,8 @@ body{display:flex;justify-content:center;align-items:stretch}
 /* ── 풀밭과 농지 — 틀을 꽉 채운다 ──────────────────── */
 #농지판{position:absolute;inset:0;overflow:hidden;background:var(--풀);touch-action:none}
 #농지속{position:absolute;left:0;top:0;transform-origin:0 0}
+/* ⭐ 지도 바깥 풍경 — 농지판을 꽉 채우고 아무것도 안 받는다 */
+#풍경{position:absolute;left:0;top:0;pointer-events:none}
 #바닥{position:absolute;left:0;top:0;pointer-events:none}
 
 /* ── 농지 칸 ───────────────────────────────────────── */
